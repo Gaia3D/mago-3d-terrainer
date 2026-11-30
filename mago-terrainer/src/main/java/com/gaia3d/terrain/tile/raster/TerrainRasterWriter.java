@@ -7,15 +7,16 @@ import org.geotools.coverage.grid.GridCoverage2D;
 import org.geotools.coverage.util.CoverageUtilities;
 
 import java.awt.image.Raster;
-import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 
 public final class TerrainRasterWriter {
-    private static final int FLOATS_PER_CHUNK = 8192;
+    private static final int FLOATS_PER_CHUNK = 65536;
     private static final double LONGITUDE_EPSILON = 1.0e-9;
 
     public void write(Path path, TerrainRasterData data) throws IOException {
@@ -24,9 +25,9 @@ public final class TerrainRasterWriter {
             Files.createDirectories(parent);
         }
 
-        try (BufferedOutputStream outputStream = new BufferedOutputStream(Files.newOutputStream(path))) {
-            outputStream.write(createHeader(data).array());
-            writePayload(outputStream, data);
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+            writeFully(channel, createHeader(data).flip());
+            writePayload(channel, data);
         }
     }
 
@@ -38,12 +39,13 @@ public final class TerrainRasterWriter {
         double configuredNoDataValue = GlobalOptions.getInstance().getNoDataValue();
         float noDataValue = TerrainRasterFormat.NO_DATA_VALUE;
         float[] elevations = new float[Math.multiplyExact(width, height)];
+        // the samples are read as doubles row by row: the NODATA markers of double rasters do not survive a float cast
+        double[] rowSamples = new double[width];
         int index = 0;
-        int maxX = raster.getMinX() + width;
         int maxY = raster.getMinY() + height;
         for (int y = raster.getMinY(); y < maxY; y++) {
-            for (int x = raster.getMinX(); x < maxX; x++) {
-                double sample = raster.getSampleDouble(x, y, 0);
+            raster.getSamples(raster.getMinX(), y, width, 1, 0, rowSamples);
+            for (double sample : rowSamples) {
                 float elevation = (float) sample;
                 elevations[index++] = NoDataUtils.isNoData(sample, sourceNoDataValue, configuredNoDataValue) || !Float.isFinite(elevation)
                         ? noDataValue : elevation;
@@ -51,7 +53,7 @@ public final class TerrainRasterWriter {
         }
 
         var bounds = coverage.getEnvelope();
-        writeNormalizedLongitude(path, new TerrainRasterData(width, height,
+        writeNormalizedLongitude(path, TerrainRasterData.takeOwnership(width, height, width, height,
                 bounds.getMinimum(0), bounds.getMinimum(1),
                 bounds.getMaximum(0), bounds.getMaximum(1),
                 noDataValue, elevations));
@@ -98,7 +100,7 @@ public final class TerrainRasterWriter {
         if (maxLongitude - minLongitude >= 360.0 - pixelWidth * 0.5) {
             boolean beyondEast = splitShift < 0.0;
             int firstColumns = beyondEast ? data.width() - splitColumn : splitColumn;
-            float[] source = data.elevations();
+            float[] source = data.elevationsView();
             float[] rotated = new float[source.length];
             int width = data.width();
             for (int row = 0; row < data.height(); row++) {
@@ -137,7 +139,8 @@ public final class TerrainRasterWriter {
         }
         int width = toColumn - fromColumn;
         int height = data.height();
-        float[] source = data.elevations();
+        // the new raster shares the samples when it keeps all the columns (the rasters are not modified)
+        float[] source = data.elevationsView();
         float[] elevations = source;
         if (!allColumns) {
             elevations = new float[Math.multiplyExact(width, height)];
@@ -176,20 +179,24 @@ public final class TerrainRasterWriter {
         return header;
     }
 
-    private void writePayload(BufferedOutputStream outputStream, TerrainRasterData data) throws IOException {
+    private void writePayload(FileChannel channel, TerrainRasterData data) throws IOException {
+        float[] elevations = data.elevationsView();
         ByteBuffer payload = ByteBuffer.allocate(FLOATS_PER_CHUNK * TerrainRasterFormat.FLOAT_BYTES).order(TerrainRasterFormat.BYTE_ORDER);
 
-        for (int i = 0; i < data.getSampleCount(); i++) {
-            payload.putFloat(data.getElevationAtIndex(i));
-            if (!payload.hasRemaining()) {
-                outputStream.write(payload.array());
-                payload.clear();
-            }
+        int offset = 0;
+        while (offset < elevations.length) {
+            int floatsToWrite = Math.min(FLOATS_PER_CHUNK, elevations.length - offset);
+            payload.clear();
+            payload.asFloatBuffer().put(elevations, offset, floatsToWrite);
+            payload.limit(floatsToWrite * TerrainRasterFormat.FLOAT_BYTES);
+            writeFully(channel, payload);
+            offset += floatsToWrite;
         }
+    }
 
-        int remainingBytes = payload.position();
-        if (remainingBytes > 0) {
-            outputStream.write(payload.array(), 0, remainingBytes);
+    private static void writeFully(FileChannel channel, ByteBuffer buffer) throws IOException {
+        while (buffer.hasRemaining()) {
+            channel.write(buffer);
         }
     }
 }

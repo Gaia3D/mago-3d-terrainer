@@ -117,11 +117,8 @@ public final class TerrainRasterData {
         return elevations[row * width + column];
     }
 
-    int getSampleCount() {
-        return elevations.length;
-    }
-
-    float getElevationAtIndex(int index) {
-        return elevations[index];
+    // the elevations without a copy, only for reading (the raster I/O of this package)
+    float[] elevationsView() {
+        return elevations;
     }
 }
