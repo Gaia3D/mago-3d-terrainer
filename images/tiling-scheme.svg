@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img">
+<title>Geodetic tiling scheme</title>
+<style>
+  .card{fill:#ffffff;stroke:#d1d9e0}
+  .ink{fill:#1f2328}
+  .muted{fill:#59636e}
+  .stroke{stroke:#1f2328}
+  .mesh{stroke:#1f2328;stroke-opacity:.55}
+  .soft{stroke:#d1d9e0}
+  .box{fill:#f6f8fa;stroke:#d1d9e0}
+  .accent{fill:#0969da}
+  .accentStroke{stroke:#0969da}
+  .accentFill{fill:#0969da;fill-opacity:.12}
+  .warn{fill:#cf222e}
+  .warnStroke{stroke:#cf222e}
+  .ok{fill:#1a7f37}
+  .band{fill:#0969da;fill-opacity:.10}
+  .new{fill:#ffb000;fill-opacity:.32}
+  text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+  @media (prefers-color-scheme: dark){
+    .card{fill:#0d1117;stroke:#3d444d}
+    .ink{fill:#e6edf3}
+    .muted{fill:#9198a1}
+    .stroke{stroke:#e6edf3}
+    .mesh{stroke:#e6edf3;stroke-opacity:.6}
+    .soft{stroke:#3d444d}
+    .box{fill:#151b23;stroke:#3d444d}
+    .accent{fill:#4493f8}
+    .accentStroke{stroke:#4493f8}
+    .accentFill{fill:#4493f8;fill-opacity:.18}
+    .warn{fill:#f85149}
+    .warnStroke{stroke:#f85149}
+    .ok{fill:#3fb950}
+    .band{fill:#4493f8;fill-opacity:.16}
+    .new{fill:#e3b341;fill-opacity:.38}
+  }
+</style>
+<rect class="card" x="0.5" y="0.5" width="959" height="419" rx="10"/>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" class="muted"/>
+  </marker>
+</defs>
+<text x="24.0" y="36.0" class="ink" font-size="18" text-anchor="start" font-weight="600">Geodetic tiling scheme (EPSG:4326, Cesium)</text>
+<text x="24.0" y="58.0" class="muted" font-size="13" text-anchor="start" font-weight="400">Each depth splits every tile into 4. X goes east from −180°, Y goes north from −90° (origin at the bottom left).</text>
+<rect x="36.0" y="92.0" width="136.0" height="136.0" class="box" stroke-width="1"/>
+<text x="104.0" y="164.6" class="muted" font-size="13" text-anchor="middle" font-weight="400">0,0</text>
+<rect x="172.0" y="92.0" width="136.0" height="136.0" class="accentFill" stroke-width="1"/>
+<rect x="172.0" y="92.0" width="136.0" height="136.0" fill="none" class="soft" stroke-width="1"/>
+<text x="240.0" y="164.6" class="accent" font-size="13" text-anchor="middle" font-weight="600">1,0</text>
+<rect x="36.0" y="92.0" width="272.0" height="136.0" fill="none" class="stroke" stroke-width="1.4"/>
+<text x="36.0" y="252.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Depth 0</text>
+<text x="98.0" y="252.0" class="muted" font-size="12" text-anchor="start" font-weight="400">2 × 1 tiles · 180° per tile</text>
+<text x="36.0" y="84.0" class="muted" font-size="11" text-anchor="start" font-weight="400">90°N</text>
+<text x="36.0" y="268.0" class="muted" font-size="11" text-anchor="start" font-weight="400">−180°</text>
+<text x="308.0" y="268.0" class="muted" font-size="11" text-anchor="end" font-weight="400">180°</text>
+<path d="M318.0,160.0 L334.0,160.0" stroke="#8c959f" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="344.0" y="160.0" width="68.0" height="68.0" class="box" stroke-width="1"/>
+<text x="378.0" y="198.6" class="muted" font-size="13" text-anchor="middle" font-weight="400">0,0</text>
+<rect x="344.0" y="92.0" width="68.0" height="68.0" class="box" stroke-width="1"/>
+<text x="378.0" y="130.6" class="muted" font-size="13" text-anchor="middle" font-weight="400">0,1</text>
+<rect x="412.0" y="160.0" width="68.0" height="68.0" class="box" stroke-width="1"/>
+<text x="446.0" y="198.6" class="muted" font-size="13" text-anchor="middle" font-weight="400">1,0</text>
+<rect x="412.0" y="92.0" width="68.0" height="68.0" class="box" stroke-width="1"/>
+<text x="446.0" y="130.6" class="muted" font-size="13" text-anchor="middle" font-weight="400">1,1</text>
+<rect x="480.0" y="160.0" width="68.0" height="68.0" class="accentFill" stroke-width="1"/>
+<rect x="480.0" y="160.0" width="68.0" height="68.0" fill="none" class="soft" stroke-width="1"/>
+<text x="514.0" y="198.6" class="accent" font-size="13" text-anchor="middle" font-weight="600">2,0</text>
+<rect x="480.0" y="92.0" width="68.0" height="68.0" class="accentFill" stroke-width="1"/>
+<rect x="480.0" y="92.0" width="68.0" height="68.0" fill="none" class="soft" stroke-width="1"/>
+<text x="514.0" y="130.6" class="accent" font-size="13" text-anchor="middle" font-weight="600">2,1</text>
+<rect x="548.0" y="160.0" width="68.0" height="68.0" class="accentFill" stroke-width="1"/>
+<rect x="548.0" y="160.0" width="68.0" height="68.0" fill="none" class="soft" stroke-width="1"/>
+<text x="582.0" y="198.6" class="accent" font-size="13" text-anchor="middle" font-weight="600">3,0</text>
+<rect x="548.0" y="92.0" width="68.0" height="68.0" class="accentFill" stroke-width="1"/>
+<rect x="548.0" y="92.0" width="68.0" height="68.0" fill="none" class="soft" stroke-width="1"/>
+<text x="582.0" y="130.6" class="accent" font-size="13" text-anchor="middle" font-weight="600">3,1</text>
+<rect x="344.0" y="92.0" width="272.0" height="136.0" fill="none" class="stroke" stroke-width="1.4"/>
+<text x="344.0" y="252.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Depth 1</text>
+<text x="406.0" y="252.0" class="muted" font-size="12" text-anchor="start" font-weight="400">4 × 2 tiles · 90° per tile</text>
+<text x="344.0" y="84.0" class="muted" font-size="11" text-anchor="start" font-weight="400">90°N</text>
+<text x="344.0" y="268.0" class="muted" font-size="11" text-anchor="start" font-weight="400">−180°</text>
+<text x="616.0" y="268.0" class="muted" font-size="11" text-anchor="end" font-weight="400">180°</text>
+<path d="M626.0,160.0 L642.0,160.0" stroke="#8c959f" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="652.0" y="194.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<text x="669.0" y="214.5" class="muted" font-size="10" text-anchor="middle" font-weight="400">0,0</text>
+<rect x="652.0" y="160.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<text x="669.0" y="180.5" class="muted" font-size="10" text-anchor="middle" font-weight="400">0,1</text>
+<rect x="652.0" y="126.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<text x="669.0" y="146.5" class="muted" font-size="10" text-anchor="middle" font-weight="400">0,2</text>
+<rect x="652.0" y="92.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<text x="669.0" y="112.5" class="muted" font-size="10" text-anchor="middle" font-weight="400">0,3</text>
+<rect x="686.0" y="194.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<text x="703.0" y="214.5" class="muted" font-size="10" text-anchor="middle" font-weight="400">1,0</text>
+<rect x="686.0" y="160.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="686.0" y="126.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="686.0" y="92.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="720.0" y="194.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<text x="737.0" y="214.5" class="muted" font-size="10" text-anchor="middle" font-weight="400">2,0</text>
+<rect x="720.0" y="160.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="720.0" y="126.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="720.0" y="92.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="754.0" y="194.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<text x="771.0" y="214.5" class="muted" font-size="10" text-anchor="middle" font-weight="400">3,0</text>
+<rect x="754.0" y="160.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="754.0" y="126.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="754.0" y="92.0" width="34.0" height="34.0" class="box" stroke-width="1"/>
+<rect x="788.0" y="194.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="788.0" y="194.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<text x="805.0" y="214.5" class="accent" font-size="10" text-anchor="middle" font-weight="600">4,0</text>
+<rect x="788.0" y="160.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="788.0" y="160.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="788.0" y="126.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="788.0" y="126.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="788.0" y="92.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="788.0" y="92.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="822.0" y="194.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="822.0" y="194.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<text x="839.0" y="214.5" class="accent" font-size="10" text-anchor="middle" font-weight="600">5,0</text>
+<rect x="822.0" y="160.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="822.0" y="160.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="822.0" y="126.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="822.0" y="126.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="822.0" y="92.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="822.0" y="92.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="856.0" y="194.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="856.0" y="194.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<text x="873.0" y="214.5" class="accent" font-size="10" text-anchor="middle" font-weight="600">6,0</text>
+<rect x="856.0" y="160.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="856.0" y="160.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="856.0" y="126.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="856.0" y="126.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="856.0" y="92.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="856.0" y="92.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="890.0" y="194.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="890.0" y="194.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<text x="907.0" y="214.5" class="accent" font-size="10" text-anchor="middle" font-weight="600">7,0</text>
+<rect x="890.0" y="160.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="890.0" y="160.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="890.0" y="126.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="890.0" y="126.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="890.0" y="92.0" width="34.0" height="34.0" class="accentFill" stroke-width="1"/>
+<rect x="890.0" y="92.0" width="34.0" height="34.0" fill="none" class="soft" stroke-width="1"/>
+<rect x="652.0" y="92.0" width="272.0" height="136.0" fill="none" class="stroke" stroke-width="1.4"/>
+<text x="652.0" y="252.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Depth 2</text>
+<text x="714.0" y="252.0" class="muted" font-size="12" text-anchor="start" font-weight="400">8 × 4 tiles · 45° per tile</text>
+<text x="652.0" y="84.0" class="muted" font-size="11" text-anchor="start" font-weight="400">90°N</text>
+<text x="652.0" y="268.0" class="muted" font-size="11" text-anchor="start" font-weight="400">−180°</text>
+<text x="924.0" y="268.0" class="muted" font-size="11" text-anchor="end" font-weight="400">180°</text>
+<circle cx="36.0" cy="228.0" r="4" class="warn"/>
+<text x="24.0" y="302.0" class="ink" font-size="14" text-anchor="start" font-weight="600">The highlighted tile 1,0 of depth 0 and its children.</text>
+<text x="24.0" y="324.0" class="muted" font-size="13" text-anchor="start" font-weight="400">Depth L: 2^(L+1) × 2^L tiles, 180° ÷ 2^L per tile. Each tile holds a 256 × 256 height grid sampled from the input rasters,</text>
+<text x="24.0" y="343.0" class="muted" font-size="13" text-anchor="start" font-weight="400">so the useful max depth follows the raster resolution (30 m pixels → depth 13, 1 m pixels → depth 18).</text>
+<text x="24.0" y="372.0" class="ink" font-size="13" text-anchor="start" font-weight="600">Output:</text>
+<text x="84" y="372.0" font-size="13"><tspan class="accent" font-weight="600">{output}/{L}/{X}/{Y}.terrain</tspan><tspan class="muted"> (quantized-mesh) and </tspan><tspan class="accent" font-weight="600">layer.json</tspan><tspan class="muted"> (available tiles, extensions)</tspan></text>
+</svg>

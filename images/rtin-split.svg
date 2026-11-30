@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img">
+<title>R-TIN split rules</title>
+<style>
+  .card{fill:#ffffff;stroke:#d1d9e0}
+  .ink{fill:#1f2328}
+  .muted{fill:#59636e}
+  .stroke{stroke:#1f2328}
+  .mesh{stroke:#1f2328;stroke-opacity:.55}
+  .soft{stroke:#d1d9e0}
+  .box{fill:#f6f8fa;stroke:#d1d9e0}
+  .accent{fill:#0969da}
+  .accentStroke{stroke:#0969da}
+  .accentFill{fill:#0969da;fill-opacity:.12}
+  .warn{fill:#cf222e}
+  .warnStroke{stroke:#cf222e}
+  .ok{fill:#1a7f37}
+  .band{fill:#0969da;fill-opacity:.10}
+  .new{fill:#ffb000;fill-opacity:.32}
+  text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+  @media (prefers-color-scheme: dark){
+    .card{fill:#0d1117;stroke:#3d444d}
+    .ink{fill:#e6edf3}
+    .muted{fill:#9198a1}
+    .stroke{stroke:#e6edf3}
+    .mesh{stroke:#e6edf3;stroke-opacity:.6}
+    .soft{stroke:#3d444d}
+    .box{fill:#151b23;stroke:#3d444d}
+    .accent{fill:#4493f8}
+    .accentStroke{stroke:#4493f8}
+    .accentFill{fill:#4493f8;fill-opacity:.18}
+    .warn{fill:#f85149}
+    .warnStroke{stroke:#f85149}
+    .ok{fill:#3fb950}
+    .band{fill:#4493f8;fill-opacity:.16}
+    .new{fill:#e3b341;fill-opacity:.38}
+  }
+</style>
+<rect class="card" x="0.5" y="0.5" width="959" height="399" rx="10"/>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" class="muted"/>
+  </marker>
+</defs>
+<text x="24.0" y="36.0" class="ink" font-size="18" text-anchor="start" font-weight="600">How a triangle is split</text>
+<text x="30.0" y="72.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Split on the longest edge, together with the neighbour</text>
+<polygon points="70.0,240.0 220.0,240.0 220.0,90.0 70.0,90.0" class="accentFill" stroke="none"/>
+<polygon points="70.0,240.0 220.0,240.0 220.0,90.0 70.0,90.0" fill="none" class="stroke" stroke-width="1.4"/>
+<line x1="70.00" y1="240.00" x2="220.00" y2="90.00" class="accentStroke" stroke-width="2.40" />
+<text x="145.0" y="157.0" class="accent" font-size="12" text-anchor="middle" font-weight="600" transform="rotate(-45 145.0 157.0)">longest edge</text>
+<text x="170.1" y="194.1" class="ink" font-size="13" text-anchor="middle" font-weight="600">T1</text>
+<text x="120.0" y="144.0" class="ink" font-size="13" text-anchor="middle" font-weight="600">T2</text>
+<path d="M238.0,165.0 L282.0,165.0" stroke="#8c959f" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="300.0,240.0 450.0,240.0 450.0,90.0 300.0,90.0" fill="none" class="stroke" stroke-width="1.4"/>
+<line x1="300.00" y1="240.00" x2="450.00" y2="90.00" class="stroke" stroke-width="1.20" />
+<line x1="450.00" y1="240.00" x2="300.00" y2="90.00" class="accentStroke" stroke-width="1.80" stroke-dasharray="5 4"/>
+<circle cx="375.0" cy="165.0" r="4.5" class="accent"/>
+<text x="385.0" y="183.0" class="accent" font-size="12" text-anchor="start" font-weight="600">midpoint</text>
+<text x="30.0" y="272.0" class="muted" font-size="12" text-anchor="start" font-weight="400">The midpoint height is sampled from the raster. Both triangles become 4,</text>
+<text x="30.0" y="289.0" class="muted" font-size="12" text-anchor="start" font-weight="400">so the neighbour shares the new vertex: no crack (T-junction) between them.</text>
+<polygon points="30.0,372.0 90.0,372.0 90.0,312.0 30.0,312.0" fill="none" class="stroke" stroke-width="1.1"/>
+<line x1="30.00" y1="372.00" x2="90.00" y2="312.00" class="stroke" stroke-width="1.10" />
+<line x1="90.00" y1="372.00" x2="60.00" y2="342.00" class="warnStroke" stroke-width="1.60" />
+<circle cx="60.0" cy="342.0" r="4" class="warn"/>
+<text x="104.0" y="340.0" class="warn" font-size="12" text-anchor="start" font-weight="600">Only one side split: a T-junction,</text>
+<text x="104.0" y="357.0" class="muted" font-size="12" text-anchor="start" font-weight="400">the surfaces can crack there. R-TIN avoids it.</text>
+<text x="520.0" y="72.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Split when the raster is too far from the triangle</text>
+<line x1="520.00" y1="266.00" x2="920.00" y2="266.00" class="soft" stroke-width="1.20" />
+<polygon points="520.0,206.5 920.0,152.0 920.0,186.0 520.0,240.5" class="band" stroke="none"/>
+<path d="M520.0,223.5 530.0,218.5 540.0,215.4 550.0,215.1 560.0,216.8 570.0,219.0 580.0,219.6 590.0,217.5 600.0,213.0 610.0,207.8 620.0,203.8 630.0,202.4 640.0,203.5 650.0,205.8 660.0,207.0 670.0,205.8 680.0,201.5 690.0,195.0 700.0,187.7 710.0,180.7 720.0,174.0 730.0,166.8 740.0,158.2 750.0,148.4 760.0,139.0 770.0,132.5 780.0,131.3 790.0,136.0 800.0,145.7 810.0,157.4 820.0,168.1 830.0,174.9 840.0,176.9 850.0,174.7 860.0,170.4 870.0,166.6 880.0,165.0 890.0,165.9 900.0,168.1 910.0,169.7 920.0,169.0 " fill="none" stroke="#a0743f" stroke-width="2"/>
+<circle cx="520.0" cy="223.5" r="2.6" class="muted"/>
+<circle cx="530.0" cy="218.5" r="2.6" class="muted"/>
+<circle cx="540.0" cy="215.4" r="2.6" class="muted"/>
+<circle cx="550.0" cy="215.1" r="2.6" class="muted"/>
+<circle cx="560.0" cy="216.8" r="2.6" class="muted"/>
+<circle cx="570.0" cy="219.0" r="2.6" class="muted"/>
+<circle cx="580.0" cy="219.6" r="2.6" class="muted"/>
+<circle cx="590.0" cy="217.5" r="2.6" class="muted"/>
+<circle cx="600.0" cy="213.0" r="2.6" class="muted"/>
+<circle cx="610.0" cy="207.8" r="2.6" class="muted"/>
+<circle cx="620.0" cy="203.8" r="2.6" class="muted"/>
+<circle cx="630.0" cy="202.4" r="2.6" class="muted"/>
+<circle cx="640.0" cy="203.5" r="2.6" class="muted"/>
+<circle cx="650.0" cy="205.8" r="2.6" class="muted"/>
+<circle cx="660.0" cy="207.0" r="2.6" class="muted"/>
+<circle cx="670.0" cy="205.8" r="2.6" class="muted"/>
+<circle cx="680.0" cy="201.5" r="2.6" class="muted"/>
+<circle cx="690.0" cy="195.0" r="2.6" class="muted"/>
+<circle cx="700.0" cy="187.7" r="2.6" class="muted"/>
+<circle cx="710.0" cy="180.7" r="2.6" class="muted"/>
+<circle cx="720.0" cy="174.0" r="2.6" class="warn"/>
+<circle cx="730.0" cy="166.8" r="2.6" class="warn"/>
+<circle cx="740.0" cy="158.2" r="2.6" class="warn"/>
+<circle cx="750.0" cy="148.4" r="2.6" class="warn"/>
+<circle cx="760.0" cy="139.0" r="2.6" class="warn"/>
+<circle cx="770.0" cy="132.5" r="2.6" class="warn"/>
+<circle cx="780.0" cy="131.3" r="2.6" class="warn"/>
+<circle cx="790.0" cy="136.0" r="2.6" class="warn"/>
+<circle cx="800.0" cy="145.7" r="2.6" class="warn"/>
+<circle cx="810.0" cy="157.4" r="2.6" class="warn"/>
+<circle cx="820.0" cy="168.1" r="2.6" class="muted"/>
+<circle cx="830.0" cy="174.9" r="2.6" class="muted"/>
+<circle cx="840.0" cy="176.9" r="2.6" class="muted"/>
+<circle cx="850.0" cy="174.7" r="2.6" class="muted"/>
+<circle cx="860.0" cy="170.4" r="2.6" class="muted"/>
+<circle cx="870.0" cy="166.6" r="2.6" class="muted"/>
+<circle cx="880.0" cy="165.0" r="2.6" class="muted"/>
+<circle cx="890.0" cy="165.9" r="2.6" class="muted"/>
+<circle cx="900.0" cy="168.1" r="2.6" class="muted"/>
+<circle cx="910.0" cy="169.7" r="2.6" class="muted"/>
+<circle cx="920.0" cy="169.0" r="2.6" class="muted"/>
+<line x1="520.00" y1="223.50" x2="920.00" y2="169.04" class="accentStroke" stroke-width="2.20" />
+<circle cx="520.0" cy="223.5" r="5" class="accent"/>
+<circle cx="920.0" cy="169.0" r="5" class="accent"/>
+<line x1="770.00" y1="132.53" x2="770.00" y2="189.46" class="warnStroke" stroke-width="1.60" stroke-dasharray="3 3"/>
+<text x="920.0" y="206.0" class="warn" font-size="12" text-anchor="end" font-weight="600">|raster − plane| &gt; maxDiff</text>
+<text x="920.0" y="222.0" class="warn" font-size="12" text-anchor="end" font-weight="400">→ split on the longest edge</text>
+<text x="524.0" y="258.5" class="accent" font-size="12" text-anchor="start" font-weight="600">triangle plane ± maxDiff</text>
+<text x="920.0" y="284.0" class="muted" font-size="12" text-anchor="end" font-weight="400">raster samples (pixels) inside the triangle</text>
+<text x="520.0" y="312.0" class="ink" font-size="13" text-anchor="start" font-weight="600">maxDiff = tile size × factor(depth) ÷ intensity</text>
+<text x="520.0" y="331.0" class="muted" font-size="12" text-anchor="start" font-weight="400">factor: 1% (depth &lt; 5) … 7% (depth ≥ 17), scaled down for small triangles</text>
+<text x="520.0" y="350.0" class="muted" font-size="12" text-anchor="start" font-weight="400">Not split below the min. triangle size or under 3 × 3 pixels; at most 15 passes.</text>
+<text x="520.0" y="369.0" class="muted" font-size="12" text-anchor="start" font-weight="400">-intensity (default 4, 1–16): higher = smaller maxDiff = more triangles.</text>
+</svg>

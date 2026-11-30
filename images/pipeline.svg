@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img">
+<title>Conversion pipeline</title>
+<style>
+  .card{fill:#ffffff;stroke:#d1d9e0}
+  .ink{fill:#1f2328}
+  .muted{fill:#59636e}
+  .stroke{stroke:#1f2328}
+  .mesh{stroke:#1f2328;stroke-opacity:.55}
+  .soft{stroke:#d1d9e0}
+  .box{fill:#f6f8fa;stroke:#d1d9e0}
+  .accent{fill:#0969da}
+  .accentStroke{stroke:#0969da}
+  .accentFill{fill:#0969da;fill-opacity:.12}
+  .warn{fill:#cf222e}
+  .warnStroke{stroke:#cf222e}
+  .ok{fill:#1a7f37}
+  .band{fill:#0969da;fill-opacity:.10}
+  .new{fill:#ffb000;fill-opacity:.32}
+  text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+  @media (prefers-color-scheme: dark){
+    .card{fill:#0d1117;stroke:#3d444d}
+    .ink{fill:#e6edf3}
+    .muted{fill:#9198a1}
+    .stroke{stroke:#e6edf3}
+    .mesh{stroke:#e6edf3;stroke-opacity:.6}
+    .soft{stroke:#3d444d}
+    .box{fill:#151b23;stroke:#3d444d}
+    .accent{fill:#4493f8}
+    .accentStroke{stroke:#4493f8}
+    .accentFill{fill:#4493f8;fill-opacity:.18}
+    .warn{fill:#f85149}
+    .warnStroke{stroke:#f85149}
+    .ok{fill:#3fb950}
+    .band{fill:#4493f8;fill-opacity:.16}
+    .new{fill:#e3b341;fill-opacity:.38}
+  }
+</style>
+<rect class="card" x="0.5" y="0.5" width="959" height="499" rx="10"/>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" class="muted"/>
+  </marker>
+</defs>
+<text x="24.0" y="36.0" class="ink" font-size="18" text-anchor="start" font-weight="600">Conversion pipeline</text>
+<rect x="24.0" y="56.0" width="170.0" height="110.0" rx="8" class="box" stroke-width="1.2"/>
+<text x="38.0" y="82.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Input</text>
+<text x="38.0" y="104.0" class="muted" font-size="12" text-anchor="start" font-weight="400">GeoTIFF files</text>
+<text x="38.0" y="122.0" class="muted" font-size="12" text-anchor="start" font-weight="400">any CRS, overlapping</text>
+<text x="38.0" y="140.0" class="muted" font-size="12" text-anchor="start" font-weight="400">rasters by priority</text>
+<path d="M198.0,111.0 L222.0,111.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<rect x="226.0" y="56.0" width="230.0" height="110.0" rx="8" class="box" stroke-width="1.2"/>
+<text x="240.0" y="82.0" class="ink" font-size="14" text-anchor="start" font-weight="600">1. Standardization</text>
+<text x="240.0" y="104.0" class="muted" font-size="12" text-anchor="start" font-weight="400">split to ≤ 4096 px (-rasterMaxSize)</text>
+<text x="240.0" y="122.0" class="muted" font-size="12" text-anchor="start" font-weight="400">reproject to EPSG:4326</text>
+<text x="240.0" y="140.0" class="muted" font-size="12" text-anchor="start" font-weight="400">add the geoid height (-geoid)</text>
+<path d="M460.0,111.0 L484.0,111.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<rect x="488.0" y="56.0" width="210.0" height="110.0" rx="8" class="box" stroke-width="1.2"/>
+<text x="502.0" y="82.0" class="ink" font-size="14" text-anchor="start" font-weight="600">2. Resize per depth</text>
+<text x="502.0" y="104.0" class="muted" font-size="12" text-anchor="start" font-weight="400">one raster set per depth</text>
+<text x="502.0" y="122.0" class="muted" font-size="12" text-anchor="start" font-weight="400">pixel ≈ tile size ÷ 256</text>
+<text x="502.0" y="140.0" class="muted" font-size="12" text-anchor="start" font-weight="400">(coarser rasters are used as is)</text>
+<path d="M702.0,111.0 L726.0,111.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<rect x="730.0" y="56.0" width="206.0" height="110.0" rx="8" class="box" stroke-width="1.2"/>
+<text x="744.0" y="82.0" class="ink" font-size="14" text-anchor="start" font-weight="600">3. Tiles, depth 0 → max</text>
+<text x="744.0" y="104.0" class="muted" font-size="12" text-anchor="start" font-weight="400">quantized-mesh tiles</text>
+<text x="744.0" y="122.0" class="muted" font-size="12" text-anchor="start" font-weight="400">{L}/{X}/{Y}.terrain</text>
+<text x="744.0" y="140.0" class="muted" font-size="12" text-anchor="start" font-weight="400">and layer.json</text>
+<rect x="24" y="206.0" width="912" height="270.0" rx="10" fill="none" class="accentStroke" stroke-width="1.4" stroke-dasharray="6 5"/>
+<path d="M833,168.0 L833,204.0" stroke="#8c959f" stroke-width="1.6" fill="none" stroke-dasharray="4 4"/>
+<text x="40.0" y="232.0" class="accent" font-size="14" text-anchor="start" font-weight="600">For each depth, for each mosaic block of tiles</text>
+<rect x="44.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="269.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="284.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="299.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="314.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="329.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="344.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="359.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="374.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="44.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="59.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="59.0" y="269.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="59.0" y="269.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="59.0" y="284.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="59.0" y="284.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="59.0" y="299.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="59.0" y="299.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="59.0" y="314.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="59.0" y="314.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="59.0" y="329.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="59.0" y="329.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="59.0" y="344.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="59.0" y="344.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="59.0" y="359.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="59.0" y="359.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="59.0" y="374.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="59.0" y="374.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="59.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="74.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="74.0" y="269.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="74.0" y="269.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="74.0" y="284.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="74.0" y="284.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="74.0" y="299.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="74.0" y="299.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="74.0" y="314.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="74.0" y="314.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="74.0" y="329.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="74.0" y="329.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="74.0" y="344.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="74.0" y="344.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="74.0" y="359.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="74.0" y="359.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="74.0" y="374.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="74.0" y="374.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="74.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="89.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="89.0" y="269.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="89.0" y="269.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="89.0" y="284.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="89.0" y="284.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="89.0" y="299.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="89.0" y="299.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="89.0" y="314.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="89.0" y="314.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="89.0" y="329.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="89.0" y="329.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="89.0" y="344.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="89.0" y="344.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="89.0" y="359.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="89.0" y="359.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="89.0" y="374.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="89.0" y="374.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="89.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="104.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="104.0" y="269.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="104.0" y="269.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="104.0" y="284.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="104.0" y="284.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="104.0" y="299.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="104.0" y="299.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="104.0" y="314.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="104.0" y="314.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="104.0" y="329.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="104.0" y="329.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="104.0" y="344.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="104.0" y="344.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="104.0" y="359.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="104.0" y="359.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="104.0" y="374.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="104.0" y="374.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="104.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="119.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="119.0" y="269.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="119.0" y="269.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="119.0" y="284.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="119.0" y="284.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="119.0" y="299.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="119.0" y="299.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="119.0" y="314.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="119.0" y="314.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="119.0" y="329.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="119.0" y="329.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="119.0" y="344.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="119.0" y="344.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="119.0" y="359.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="119.0" y="359.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="119.0" y="374.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="119.0" y="374.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="119.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="134.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="134.0" y="269.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="134.0" y="269.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="134.0" y="284.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="134.0" y="284.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="134.0" y="299.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="134.0" y="299.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="134.0" y="314.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="134.0" y="314.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="134.0" y="329.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="134.0" y="329.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="134.0" y="344.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="134.0" y="344.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="134.0" y="359.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="134.0" y="359.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="134.0" y="374.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="134.0" y="374.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="134.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="149.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="149.0" y="269.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="149.0" y="269.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="149.0" y="284.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="149.0" y="284.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="149.0" y="299.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="149.0" y="299.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="149.0" y="314.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="149.0" y="314.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="149.0" y="329.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="149.0" y="329.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="149.0" y="344.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="149.0" y="344.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="149.0" y="359.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="149.0" y="359.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="149.0" y="374.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="149.0" y="374.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="149.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="164.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="164.0" y="269.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="164.0" y="269.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="164.0" y="284.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="164.0" y="284.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="164.0" y="299.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="164.0" y="299.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="164.0" y="314.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="164.0" y="314.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="164.0" y="329.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="164.0" y="329.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="164.0" y="344.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="164.0" y="344.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="164.0" y="359.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="164.0" y="359.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="164.0" y="374.0" width="15.0" height="15.0" class="accentFill" stroke-width="0.8"/>
+<rect x="164.0" y="374.0" width="15.0" height="15.0" fill="none" class="soft" stroke-width="0.8"/>
+<rect x="164.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="254.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="269.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="284.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="299.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="314.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="329.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="344.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="359.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="374.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="179.0" y="389.0" width="15.0" height="15.0" class="box" stroke-width="0.8"/>
+<rect x="59.0" y="269.0" width="120.0" height="120.0" fill="none" class="accentStroke" stroke-width="1.6"/>
+<text x="44.0" y="424.0" class="ink" font-size="13" text-anchor="start" font-weight="600">Mosaic block</text>
+<text x="44.0" y="441.0" class="muted" font-size="12" text-anchor="start" font-weight="400">8 × 8 tiles (-mosaicSize) +</text>
+<text x="44.0" y="457.0" class="muted" font-size="12" text-anchor="start" font-weight="400">a 1-tile ring for the edges</text>
+<rect x="232.0" y="250.0" width="152.0" height="140.0" rx="8" class="box" stroke-width="1.2"/>
+<text x="246.0" y="276.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Height grid</text>
+<text x="246.0" y="298.0" class="muted" font-size="12" text-anchor="start" font-weight="400">256 × 256 samples</text>
+<text x="246.0" y="316.0" class="muted" font-size="12" text-anchor="start" font-weight="400">per tile, from the</text>
+<text x="246.0" y="334.0" class="muted" font-size="12" text-anchor="start" font-weight="400">depth rasters</text>
+<path d="M202.0,320.0 L229.0,320.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<rect x="402.0" y="250.0" width="152.0" height="140.0" rx="8" class="box" stroke-width="1.2"/>
+<text x="416.0" y="276.0" class="ink" font-size="14" text-anchor="start" font-weight="600">R-TIN refinement</text>
+<text x="416.0" y="298.0" class="muted" font-size="12" text-anchor="start" font-weight="400">one mesh for the</text>
+<text x="416.0" y="316.0" class="muted" font-size="12" text-anchor="start" font-weight="400">block, shared edges</text>
+<text x="416.0" y="334.0" class="muted" font-size="12" text-anchor="start" font-weight="400">(≤ 15 passes)</text>
+<path d="M386.0,320.0 L399.0,320.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<rect x="572.0" y="250.0" width="152.0" height="140.0" rx="8" class="box" stroke-width="1.2"/>
+<text x="586.0" y="276.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Write tiles</text>
+<text x="586.0" y="298.0" class="muted" font-size="12" text-anchor="start" font-weight="400">{L}/{X}/{Y}.terrain</text>
+<text x="586.0" y="316.0" class="muted" font-size="12" text-anchor="start" font-weight="400">quantized-mesh,</text>
+<text x="586.0" y="334.0" class="muted" font-size="12" text-anchor="start" font-weight="400">normals, extensions</text>
+<path d="M556.0,320.0 L569.0,320.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<rect x="742.0" y="250.0" width="152.0" height="140.0" rx="8" class="box" stroke-width="1.2"/>
+<text x="756.0" y="276.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Children</text>
+<text x="756.0" y="298.0" class="muted" font-size="12" text-anchor="start" font-weight="400">the mesh is split</text>
+<text x="756.0" y="316.0" class="muted" font-size="12" text-anchor="start" font-weight="400">into 4 child tiles,</text>
+<text x="756.0" y="334.0" class="muted" font-size="12" text-anchor="start" font-weight="400">refined at depth L+1</text>
+<path d="M726.0,320.0 L739.0,320.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<path d="M818.0,392.0 L818.0,412.0 L308.0,412.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<path d="M308.0,412.0 L308.0,394.0" stroke="#8c959f" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="563.0" y="428.0" class="muted" font-size="12" text-anchor="middle" font-weight="400">next depth: the children meshes are the start meshes, with a finer raster and a smaller maxDiff</text>
+</svg>
