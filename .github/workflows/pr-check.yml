@@ -21,3 +21,22 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: sh githooks/check-subtree-commits.sh "origin/$BASE_REF" HEAD
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+
+      - name: Test
+        run: ./gradlew :mago-terrainer:test
