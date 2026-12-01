@@ -13,7 +13,7 @@ import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,10 +28,16 @@ public class GeographicTerrainTileRaster {
     private static final int WATER_MASK_SIZE = 256;
     private static final byte LAND = 0;
     private static final byte WATER = (byte) 255;
-    // the first raster with data at a point gives its height: the priority rank, then the highest resolution
+    // the first raster with data at a point gives its height: the priority rank, then the highest resolution.
+    // the equal rasters (e.g. the split parts of one source) are ordered by their bounds, so the result does not depend
+    // on the order of the file listing (OS dependent) or on the file names (they contain a random UUID)
     private static final Comparator<TerrainElevationData> PRIORITY_ORDER = Comparator
             .comparingInt(TerrainElevationData::getPriorityRank)
-            .thenComparingDouble(TerrainElevationData::getPixelArea);
+            .thenComparingDouble(TerrainElevationData::getPixelArea)
+            .thenComparingDouble(data -> data.getGeographicExtension().getMinLongitudeDeg())
+            .thenComparingDouble(data -> data.getGeographicExtension().getMinLatitudeDeg())
+            .thenComparingDouble(data -> data.getGeographicExtension().getMaxLongitudeDeg())
+            .thenComparingDouble(data -> data.getGeographicExtension().getMaxLatitudeDeg());
     private static final double[] LONGITUDE_SHIFTS = {-360.0, 360.0};
 
     private TerrainTilesetGenerator manager = null;
@@ -277,7 +283,7 @@ public class GeographicTerrainTileRaster {
 
         // The opposite frontier is normally outside this tile's local DEM candidate list.
         // Query both full-height frontier lines and de-duplicate rasters before the final pass.
-        Map<TerrainElevationData, TerrainElevationData> seamDataMap = new HashMap<>();
+        Map<TerrainElevationData, TerrainElevationData> seamDataMap = new LinkedHashMap<>();
         GeographicExtension westSeam = new GeographicExtension();
         westSeam.setDegrees(-180.0, -90.0, 0.0,
                 -180.0 + ANTIMERIDIAN_CANDIDATE_BAND_DEG, 90.0, 0.0);
