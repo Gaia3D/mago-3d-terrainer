@@ -80,6 +80,7 @@ You can control the level of tiling detail using the `-intensity` or `-is` optio
 The intensity value ranges from **1 to 16**, with a default value of **4**.
 
 Higher intensity values increase conversion time and produce more complex tiles, which may negatively impact rendering performance.
+The intensity divides the error limit of the R-TIN refinement (see [R-TIN mesh](HOW_IT_WORKS.md#r-tin-mesh)).
 ```
 java -jar mago-3d-terrainer.jar --input "/input_path/geotiff_folder" --output "/output_path/terrain_tiles_output" --intensity 4
 ```
@@ -143,6 +144,7 @@ java -jar mago-3d-terrainer.jar --input "/input_path/geotiff_folder" --output "/
 Controls the raster buffer size used during tiling.
 
 Larger values may slightly improve performance but increase memory usage.
+The tiles of each depth are processed in mosaic blocks of this size (see [Conversion pipeline](HOW_IT_WORKS.md#conversion-pipeline)).
 ```
 java -jar mago-3d-terrainer.jar --input "/input_path/geotiff_folder" --output "/output_path/terrain_tiles_output" --mosaicSize 32
 ```
@@ -344,7 +346,7 @@ Without `ellipsoid: Cesium.Ellipsoid.MOON`, Cesium defaults to the Earth ellipso
 
 ## Geographic tiling scheme
 
-mago-3d-terrainer uses the standard geographic tiling scheme (longitude -180 to 180, latitude -90 to 90) for all bodies. This matches CesiumJS's `GeographicTilingScheme` used internally by `CesiumTerrainProvider`, so no changes to the tiling scheme are required for planetary data. The planetary GeoTIFFs in the 0–360 convention are shifted automatically (see [Input data for planetary bodies](#input-data-for-planetary-bodies)).
+mago-3d-terrainer uses the standard geographic tiling scheme (longitude -180 to 180, latitude -90 to 90) for all bodies. This matches CesiumJS's `GeographicTilingScheme` used internally by `CesiumTerrainProvider`, so no changes to the tiling scheme are required for planetary data. The planetary GeoTIFFs in the 0–360 convention are shifted automatically (see [Input data for planetary bodies](#input-data-for-planetary-bodies)). The tile indices and the depths are shown in [Tiling scheme](HOW_IT_WORKS.md#tiling-scheme).
 
 ## Height reference for planetary bodies
 

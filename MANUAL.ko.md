@@ -80,7 +80,8 @@ GeoTIFF에 적절한 `maxDepth`를 가늠하는 방법은 다음과 같습니다
 intensity 값은 **1 ~ 16** 범위를 가지며, 기본값은 **4**입니다.
 
 intensity 값을 높일수록 변환 시간이 증가하고 타일 구조가 복잡해져,  
-렌더링 성능에 부정적인 영향을 줄 수 있습니다.
+렌더링 성능에 부정적인 영향을 줄 수 있습니다.  
+intensity는 R-TIN 세분화의 오차 기준을 나누는 값입니다([R-TIN 메시](HOW_IT_WORKS.ko.md#r-tin-메시) 참고).
 ```
 java -jar mago-3d-terrainer.jar --input "/input_path/geotiff_folder" --output "/output_path/terrain_tiles_output" --intensity 4
 ```
@@ -150,7 +151,8 @@ java -jar mago-3d-terrainer.jar --input "/input_path/geotiff_folder" --output "/
 타일링 과정에서 사용되는 레스터 버퍼(모자이크) 크기를 설정합니다.
 
 값을 크게 설정하면 변환 속도가 소폭 향상될 수 있으나,
-메모리 사용량이 증가할 수 있습니다.
+메모리 사용량이 증가할 수 있습니다.  
+각 depth의 타일은 이 크기의 모자이크 블록 단위로 처리됩니다([변환 파이프라인](HOW_IT_WORKS.ko.md#변환-파이프라인) 참고).
 ```
 java -jar mago-3d-terrainer.jar --input "/input_path/geotiff_folder" --output "/output_path/terrain_tiles_output" --mosaicSize 32
 ```
@@ -352,7 +354,7 @@ const viewer = new Cesium.Viewer("cesiumContainer", {
 
 ## 지리 타일링 체계
 
-mago-3d-terrainer는 모든 천체에 대해 표준 지리 타일링 체계(경도 -180~180, 위도 -90~90)를 사용합니다. 이는 CesiumJS의 `CesiumTerrainProvider`가 내부적으로 사용하는 `GeographicTilingScheme`과 동일하므로, 행성 데이터를 위한 별도의 타일링 체계 변경은 필요하지 않습니다. 0~360 경도 체계의 행성 GeoTIFF는 자동으로 변환됩니다([행성 천체의 입력 데이터](#행성-천체의-입력-데이터) 참고).
+mago-3d-terrainer는 모든 천체에 대해 표준 지리 타일링 체계(경도 -180~180, 위도 -90~90)를 사용합니다. 이는 CesiumJS의 `CesiumTerrainProvider`가 내부적으로 사용하는 `GeographicTilingScheme`과 동일하므로, 행성 데이터를 위한 별도의 타일링 체계 변경은 필요하지 않습니다. 0~360 경도 체계의 행성 GeoTIFF는 자동으로 변환됩니다([행성 천체의 입력 데이터](#행성-천체의-입력-데이터) 참고). 타일 인덱스와 depth 구성은 [타일링 체계](HOW_IT_WORKS.ko.md#타일링-체계)에 그림으로 정리되어 있습니다.
 
 ## 행성 천체의 높이 기준
 
