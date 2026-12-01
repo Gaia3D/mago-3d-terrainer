@@ -87,9 +87,8 @@ public class TerrainLayer {
 
     public void generateAvailableTiles(String inputPath) {
         File inputDirectory = new File(inputPath);
-        if (!inputDirectory.exists()) {
-            log.error("Input directory does not exist.");
-            return;
+        if (!inputDirectory.isDirectory()) {
+            throw new IllegalArgumentException("The input is not a tileset directory: " + inputPath);
         }
 
         Set<Integer> depthZ = new LinkedHashSet<>();
@@ -113,7 +112,6 @@ public class TerrainLayer {
                             continue;
                         }
 
-                        tileX.add(Integer.parseInt(tileXFile.getName()));
                         File[] tileYFiles = tileXFile.listFiles();
                         for (File tileYFile : tileYFiles) {
                             if (tileYFile.isFile()) {
@@ -121,10 +119,15 @@ public class TerrainLayer {
                                 if (!isInteger(tileYFileName)) {
                                     continue;
                                 }
+                                tileX.add(Integer.parseInt(tileXFile.getName()));
                                 tileY.add(Integer.parseInt(tileYFileName));
                             }
                         }
                     }
+                }
+                // a depth folder without tiles (e.g. an interrupted run) has no range
+                if (tileY.isEmpty()) {
+                    continue;
                 }
                 TileRange tilesRange = new TileRange();
                 tilesRange.setTileDepth(tileDepth);
@@ -134,6 +137,10 @@ public class TerrainLayer {
                 tilesRange.setMaxTileY(Collections.max(tileY));
                 available.add(tilesRange);
             }
+        }
+        if (available.isEmpty()) {
+            throw new IllegalArgumentException("No terrain tiles ({L}/{X}/{Y}.terrain) in the input directory: " + inputPath
+                    + ". --json regenerates layer.json from an existing tileset, so the input must be the tileset folder.");
         }
         log.info("Available tiles: {}", available);
         log.info("DepthZ: {}", depthZ);
@@ -156,8 +163,9 @@ public class TerrainLayer {
         double tileHeight = 180.0 / Math.pow(2, lastTileDepth);
         double calcMinLon = lastMinTileX * tileWidth + minLon;
         double calcMaxLon = (lastMaxTileX + 1) * tileWidth + minLon;
-        double calcMinLat = (lastMaxTileY + 1) * tileHeight + minLat;
-        double calcMaxLat = lastMinTileY * tileHeight + minLat;
+        // TMS: Y goes north from -90
+        double calcMinLat = lastMinTileY * tileHeight + minLat;
+        double calcMaxLat = (lastMaxTileY + 1) * tileHeight + minLat;
 
         log.info("calcMinLon: {}", calcMinLon);
         log.info("calcMaxLon: {}", calcMaxLon);
