@@ -1,13 +1,13 @@
-package com.gaia3d.release.env;
+package com.gaia3d.util;
 
-import com.gaia3d.util.CelestialBody;
-import com.gaia3d.util.GlobeUtils;
 import org.joml.Vector3d;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("default")
 class MoonSupportTest {
 
     @Test

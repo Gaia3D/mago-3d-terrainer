@@ -12,6 +12,19 @@
 
 The outputs and logs are written to `mago-terrainer/build/release-test/{case}`.
 
+## Release sample cases (outside the repository)
+
+`com.gaia3d.release.sample.ReleaseSampleTest` runs the real-size cases (5 m, 1 m, 25 cm and 50 cm inputs, overlapping and multi-resolution inputs, the antimeridian, the whole world, the moon, an external geoid) once before a release.
+The inputs are too large for the repository: each case is a folder with `case.properties` and `input/` under `-PsampleRoot` (default `D:/data/mago-terrain-sample`).
+The outputs are checked without a golden (layer.json, the available tiles against the files, the structure of every tile), and `report.md` lists the result, the time, the max zoom, the tile count and the warnings per case.
+
+```bash
+./gradlew :mago-terrainer:test -PincludeSampleTests -PtestMaxHeap=24g --tests "com.gaia3d.release.sample.ReleaseSampleTest"
+./gradlew :mago-terrainer:test -PincludeSampleTests -PsampleCases=08,10,11 --tests "com.gaia3d.release.sample.ReleaseSampleTest"  # some cases only
+```
+
+The outputs and `report.md` are written to `mago-terrainer/build/sample-test` (or `-PsampleOutput`).
+
 ## Manifest format
 
 `{case}.manifest` has one line per file: `{relative path} {SHA-256}`, for every `.terrain` tile and `layer.json`.
@@ -50,7 +63,7 @@ The outputs and logs are written to `mago-terrainer/build/release-test/{case}`.
 | F24 | moon, PDS projected CRS (`SIMPLE_CYLINDRICAL MOON`) | `moon_ldem4_eqc_0_360.tif` | same files as F22, own golden (reprojected) |
 | F25 | moon with an Earth geoid | `moon_ldem4_geo_pm180.tif` | `-geoid EGM96` is rejected |
 
-Not covered yet: very large inputs (see `DefaultReleaseTest`, `BuildTest` with the local release-sample data).
+The very large inputs are covered by the release sample cases (see above).
 
 ## Sample data
 
