@@ -20,8 +20,15 @@ See: https://github.com/CesiumGS/quantized-mesh
 - High accuracy: Generate quantized-mesh data with high accuracy.
 - Multiple data conversion: Convert multiple GeoTIFF data at once.
 - Customizable options: Provides various customization options such as min/max tile depth, tile raster max size, tile mosaic size, tile generation strength, interpolation method, etc.
-- RTIN Based Terrain Simplification: utilizes the RTIN(Right-Triangulated Irregular Network) algorithm for efficient terrain simplification.
+- RTIN Based Terrain Simplification: utilizes the RTIN(Right-Triangulated Irregular Network) algorithm for efficient terrain simplification ([how it works](HOW_IT_WORKS.md#r-tin-mesh)).
 - Planetary body support: Generate terrain tiles for the Moon and other bodies beyond Earth using the `--body` option.
+
+## How it works
+Each tile mesh is refined with R-TIN: it starts from 2 triangles and splits them on their longest edge only where the terrain needs it, so the flat areas keep few triangles and the rough areas get many.
+
+![R-TIN refinement of one tile: 2 triangles, uniform bisection, adaptive refinement, result](images/rtin-refinement.svg)
+
+See [HOW_IT_WORKS.md](HOW_IT_WORKS.md) ([한국어](HOW_IT_WORKS.ko.md)) for the conversion pipeline, the tiling scheme and the R-TIN split rules.
 
 ## Usage
 You can download the released jar file or build the jar yourself via the mago-3d-terrainer project gradle script.   
@@ -138,6 +145,7 @@ See the [MANUAL.md](MANUAL.md) for the full planetary terrain workflow.
 For detailed documentation, including installation and usage instructions, please refer to the official documentation:
 - JavaDocs : [gaia3d.github.io/mago-3d-terrainer](https://gaia3d.github.io/mago-3d-terrainer)
 - Manual : [github.com/Gaia3D/mago-3d-terrainer](https://github.com/Gaia3D/mago-3d-terrainer/blob/main/MANUAL.md)
+- How it works : [HOW_IT_WORKS.md](HOW_IT_WORKS.md) ([한국어](HOW_IT_WORKS.ko.md))
 
 ## Supported Java versions
 Requires JDK 21 or later. The release artifacts are built and tested with OpenJDK 21.

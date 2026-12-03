@@ -1,6 +1,6 @@
 subprojects {
     group "com.gaia3d"
-    version '1.15.0-release'
+    version '1.15.1-release'
     apply plugin: 'java'
     project.ext.lwjglVersion = "3.3.6"
 
@@ -93,6 +93,20 @@ project(':mago-terrainer') {
     dependencies {
         implementation project(':mago-common')
         implementation project(':mago-io')
+    }
+}
+
+// use the hooks of githooks/ (subtree protection, local and AI agent files), set on the first build of a clone
+tasks.register('installGitHooks', Exec) {
+    group = 'Build Setup'
+    description = 'Sets core.hooksPath to githooks.'
+    commandLine 'git', 'config', 'core.hooksPath', 'githooks'
+    onlyIf { file('.git').exists() && System.getenv('CI') == null }
+}
+
+subprojects {
+    tasks.named('compileJava') {
+        dependsOn(rootProject.tasks.named('installGitHooks'))
     }
 }
 
