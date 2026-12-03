@@ -10,6 +10,7 @@ import com.gaia3d.terrain.tile.core.*;
 import com.gaia3d.terrain.tile.layer.TileAvailabilityMetadata;
 import com.gaia3d.terrain.tile.elevation.TerrainElevationModeler;
 import com.gaia3d.terrain.tile.generation.TerrainTilesetGenerator;
+import com.gaia3d.terrain.types.TerrainHalfEdgeType;
 import com.gaia3d.terrain.types.TerrainObjectStatus;
 import com.gaia3d.terrain.util.GeographicTerrainTileUtils;
 import com.gaia3d.terrain.util.MemoryMonitor;
@@ -423,6 +424,10 @@ public class TileMatrix {
         for (TerrainMesh mesh : separatedMeshes) {
             TerrainTriangle triangle = mesh.triangles.get(0); // take the first triangle
             TileIndices tileIndices = triangle.getOwnerTileIndices();
+            if (!this.manager.isTileAvailable(tileIndices)) {
+                // a tile of the ring around the matrix, outside layer.json (its temp tile is still saved for the neighbors)
+                continue;
+            }
 
             GeographicTerrainTile tile = new GeographicTerrainTile(null, this.manager);
             tile.setTileIndices(tileIndices);
@@ -528,6 +533,11 @@ public class TileMatrix {
             }
         }
 
+        // At depth 0 the east tile is both the left and the right neighbor of the west tile, so
+        // getSeparatedMeshes may type the antimeridian frontier as the wrong side.
+        setAntimeridianFrontierType(westSeparatedMeshes, TerrainHalfEdgeType.LEFT);
+        setAntimeridianFrontierType(eastSeparatedMeshes, TerrainHalfEdgeType.RIGHT);
+
         // getSeparatedMeshes keeps the antimeridian vertices shared between both meshes.
         // Save the west side while they are still at -180, then restore and save the east
         // side. Restoring the east side first would also move the west frontier to +180.
@@ -538,6 +548,22 @@ public class TileMatrix {
         }
         calculateNormalsIfRequired(eastSeparatedMeshes);
         saveQuantizedMeshes(eastSeparatedMeshes, commonMinimumHeight, commonMaximumHeight);
+    }
+
+    private void setAntimeridianFrontierType(List<TerrainMesh> meshes, TerrainHalfEdgeType type) {
+        // the frontier is at -180 for both sides (the east side is translated by -360)
+        double error = 1e-9;
+        for (TerrainMesh mesh : meshes) {
+            for (TerrainHalfEdge halfEdge : mesh.getHalfEdges()) {
+                if (halfEdge.getObjectStatus() == TerrainObjectStatus.DELETED || halfEdge.hasTwin()) {
+                    continue;
+                }
+                if (abs(halfEdge.getStartVertex().getPosition().x + 180.0) < error
+                        && abs(halfEdge.getEndVertex().getPosition().x + 180.0) < error) {
+                    halfEdge.setType(type);
+                }
+            }
+        }
     }
 
     private void calculateNormalsIfRequired(List<TerrainMesh> meshes) {
