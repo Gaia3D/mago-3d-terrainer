@@ -794,6 +794,25 @@ public class TerrainTilesetGenerator {
         return terrainTileStore.loadGeographicTerrainTile(tileIndices);
     }
 
+    /**
+     * Whether the tile is listed in the available tile ranges of layer.json. The tile matrix also meshes the ring of tiles
+     * around its range, and those tiles are written only when they are available (Cesium never requests the others).
+     * Without available tile ranges (full tree generation), every tile is available.
+     */
+    public boolean isTileAvailable(TileIndices tileIndices) {
+        List<TileRange> tileRanges = availableTileSet.getAvailableTileRangesAtDepth(tileIndices.getL());
+        if (tileRanges == null || tileRanges.isEmpty()) {
+            return true;
+        }
+        for (TileRange tileRange : tileRanges) {
+            if (tileIndices.getX() >= tileRange.getMinTileX() && tileIndices.getX() <= tileRange.getMaxTileX()
+                    && tileIndices.getY() >= tileRange.getMinTileY() && tileIndices.getY() <= tileRange.getMaxTileY()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void addNoUsableGeotiffPath(String noUsableGeotiffPath) {
         this.mapNoUsableGeotiffPaths.put(noUsableGeotiffPath, noUsableGeotiffPath);
     }
