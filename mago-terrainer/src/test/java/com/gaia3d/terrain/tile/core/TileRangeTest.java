@@ -1,9 +1,11 @@
 package com.gaia3d.terrain.tile.core;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@Tag("default")
 class TileRangeTest {
 
     @Test

@@ -10,11 +10,13 @@ import com.gaia3d.terrain.util.OctNormalCalculator;
 import lombok.extern.slf4j.Slf4j;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Slf4j
+@Tag("default")
 class OctNormalCalculatorTest {
 
     @Test

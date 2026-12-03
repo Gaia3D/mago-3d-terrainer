@@ -36,9 +36,18 @@ test {
         if (project.hasProperty("includeReleaseTests")) {
             tags += 'release'
         }
+        // release sample cases with real-size inputs outside the repository (see ReleaseSampleTest)
+        if (project.hasProperty("includeSampleTests")) {
+            tags += 'sample'
+        }
         includeTags(*tags)
     }
     systemProperty 'mago.golden.update', project.hasProperty("updateGolden").toString()
+    ['sampleRoot': 'mago.sample.root', 'sampleCases': 'mago.sample.cases', 'sampleOutput': 'mago.sample.output'].each { name, key ->
+        if (project.hasProperty(name)) {
+            systemProperty key, project.property(name).toString()
+        }
+    }
 
     if (project.hasProperty("showTestOutput")) {
         testLogging {
