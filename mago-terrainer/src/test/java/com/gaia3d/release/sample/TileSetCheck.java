@@ -20,10 +20,9 @@ import java.util.*;
 public class TileSetCheck {
     private static final int MAX_REPORTED = 10;
 
-    // the warnings do not break the tileset in Cesium (e.g. a file that is never requested, the skirts of a wrong edge list)
+    // the warnings do not break the tileset in Cesium (a tile that is never requested, a vertex without triangle)
     private static final Set<String> WARNINGS = Set.of(
-            "file not listed in available", "parent not available (never requested)",
-            "edge list has a vertex not on the edge", "edge list misses vertices on the edge", "vertex not used by any triangle");
+            "parent not available (never requested)", "vertex not used by any triangle");
 
     private final List<String> errors = new ArrayList<>();
     private final List<String> warnings = new ArrayList<>();
