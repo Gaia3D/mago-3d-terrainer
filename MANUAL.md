@@ -75,6 +75,25 @@ Practical examples:
 
 Using a much larger `maxDepth` than the source raster supports increases tile count, processing time, and storage size without adding real terrain detail. Use a smaller `maxDepth` when you need faster conversion or lighter output.
 
+## Tiling scheme (-tilingSchema)
+The `-tilingSchema` or `-ts` option selects the tiling scheme of the tiles.
+
+- `geodetic` (default): the geographic scheme of Cesium (`"projection": "EPSG:4326"`), 2 root tiles, latitudes -90 to 90.
+- `mercator`: the Web Mercator scheme (`"projection": "EPSG:3857"`), 1 root tile, latitudes -85.05 to 85.05. The data beyond ±85.05° is not used.
+
+`CesiumTerrainProvider` reads the projection from `layer.json`, so no option is needed to load either scheme.
+
+Notes on `mercator`:
+- CesiumJS drapes imagery of any tiling scheme (e.g. Web Mercator base maps) on terrain of any scheme, so Web Mercator imagery also works on `geodetic` terrain.
+- The Web Mercator scheme ends at ±85.05°, so CesiumJS draws no surface around the poles with a `mercator` tileset: the polar caps appear as holes.
+
+A Web Mercator tile at depth `L` is as wide as a geodetic tile at depth `L - 1`. The automatic max depth takes this into account; with `--maxDepth`, use one depth more than for the geodetic scheme to get the same detail.
+```
+java -jar mago-3d-terrainer.jar --input "/input_path/geotiff_folder" --output "/output_path/terrain_tiles_output" --tilingSchema mercator
+```
+
+`--continue` must use the same tiling scheme as the run that created the tileset.
+
 ## Tiling detail level (Intensity)
 You can control the level of tiling detail using the `-intensity` or `-is` option.  
 The intensity value ranges from **1 to 16**, with a default value of **4**.
@@ -200,7 +219,7 @@ output/
 ├── 0/1/0.terrain
 └── ...
 ```
-- The tiles use the geographic TMS tiling scheme (`"scheme": "tms"`, `"projection": "EPSG:4326"`) with 2 root tiles at depth 0.
+- The tiles use the geographic TMS tiling scheme (`"scheme": "tms"`, `"projection": "EPSG:4326"`) with 2 root tiles at depth 0. With `--tilingSchema mercator`, they use the Web Mercator scheme (`"projection": "EPSG:3857"`) with 1 root tile (see [Tiling scheme (-tilingSchema)](#tiling-scheme--tilingschema)).
 - The `.terrain` files are **not gzip compressed**. Do not serve them with a `Content-Encoding: gzip` header unless you compress them yourself.
 - The output contains one file per tile, so a deep tileset can contain millions of files.
 
@@ -330,7 +349,7 @@ gdal_translate -unscale -ot Float32 -co COMPRESS=DEFLATE ldem_4_scaled.vrt ldem_
 
 ## Rendering in CesiumJS
 
-The generated `layer.json` uses `"projection": "EPSG:4326"` regardless of body, because CesiumJS's `CesiumTerrainProvider` only recognises Earth-based projection codes. The tile grid is the same angular lon/lat structure for all bodies; only the ellipsoid changes.
+The generated `layer.json` uses `"projection": "EPSG:4326"` (or `"EPSG:3857"` with `--tilingSchema mercator`) regardless of body, because CesiumJS's `CesiumTerrainProvider` only recognises these projection codes. The tile grid is the same angular structure for all bodies; only the ellipsoid changes.
 
 Configure CesiumJS to use the correct ellipsoid when loading lunar terrain:
 
@@ -346,7 +365,7 @@ Without `ellipsoid: Cesium.Ellipsoid.MOON`, Cesium defaults to the Earth ellipso
 
 ## Geographic tiling scheme
 
-mago-3d-terrainer uses the standard geographic tiling scheme (longitude -180 to 180, latitude -90 to 90) for all bodies. This matches CesiumJS's `GeographicTilingScheme` used internally by `CesiumTerrainProvider`, so no changes to the tiling scheme are required for planetary data. The planetary GeoTIFFs in the 0–360 convention are shifted automatically (see [Input data for planetary bodies](#input-data-for-planetary-bodies)). The tile indices and the depths are shown in [Tiling scheme](HOW_IT_WORKS.md#tiling-scheme).
+By default, mago-3d-terrainer uses the standard geographic tiling scheme (longitude -180 to 180, latitude -90 to 90) for all bodies. This matches CesiumJS's `GeographicTilingScheme` used internally by `CesiumTerrainProvider`, so no changes to the tiling scheme are required for planetary data. The planetary GeoTIFFs in the 0–360 convention are shifted automatically (see [Input data for planetary bodies](#input-data-for-planetary-bodies)). The tile indices and the depths are shown in [Tiling scheme](HOW_IT_WORKS.md#tiling-scheme).
 
 ## Height reference for planetary bodies
 

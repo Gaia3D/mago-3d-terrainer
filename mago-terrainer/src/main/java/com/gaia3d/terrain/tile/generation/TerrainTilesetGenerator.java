@@ -37,7 +37,6 @@ public class TerrainTilesetGenerator {
 
     private final TerrainTilingContext tilingContext = new TerrainTilingContext();
     private final int rasterTileSize = tilingContext.getRasterTileSize();
-    private final String imaginaryType = tilingContext.getImageryType(); // "CRS84" or "WEB_MERCATOR"
 
     // For each depth level, use the concrete GeoTIFF files selected for that level.
     private final Map<Integer, List<File>> depthGeoTiffFilesMap = new HashMap<>();
@@ -115,6 +114,11 @@ public class TerrainTilesetGenerator {
             double desiredPixelSizeXinMeters = tileSizeMeters / 256.0;
             this.depthDesiredPixelSizeXinMetersMap.put(depth, desiredPixelSizeXinMeters);
         }
+    }
+
+    /** "CRS84" or "WEB_MERCATOR" */
+    public String getImaginaryType() {
+        return tilingContext.getImageryType();
     }
 
     public void setOriginIsLeftUp(boolean originIsLeftUp) {
@@ -206,9 +210,9 @@ public class TerrainTilesetGenerator {
             TileRange tilesRange = new TileRange();
 
             if (depth == 0) {
-                // in this case, the tile is the world. L0X0Y0 & L0X1Y0
+                // in this case, the tile is the world. L0X0Y0 & L0X1Y0 (geodetic) or L0X0Y0 (mercator)
                 tilesRange.setMinTileX(0);
-                tilesRange.setMaxTileX(1);
+                tilesRange.setMaxTileX(GeographicTerrainTileUtils.getTileCountX(0) - 1);
                 tilesRange.setMinTileY(0);
                 tilesRange.setMaxTileY(0);
             } else {
@@ -284,7 +288,11 @@ public class TerrainTilesetGenerator {
     }
 
     private void regenerateAntimeridianPairs(int depth) throws IOException, TransformException {
-        int maxTileX = (1 << (depth + 1)) - 1;
+        int maxTileX = GeographicTerrainTileUtils.getTileCountX(depth) - 1;
+        if (maxTileX == 0) {
+            // the mercator root tile is both sides of the antimeridian
+            return;
+        }
         File westDirectory = new File(globalOptions.getOutputPath(), depth + File.separator + "0");
         File eastDirectory = new File(globalOptions.getOutputPath(), depth + File.separator + maxTileX);
         if (!westDirectory.isDirectory() || !eastDirectory.isDirectory()) {
@@ -629,9 +637,9 @@ public class TerrainTilesetGenerator {
         for (int depth = 0; depth < minTileDepth; depth++) {
             TileRange tilesRange = new TileRange();
             if (depth == 0) {
-                // in this case, the tile is the world. L0X0Y0 & L0X1Y0
+                // in this case, the tile is the world. L0X0Y0 & L0X1Y0 (geodetic) or L0X0Y0 (mercator)
                 tilesRange.setMinTileX(0);
-                tilesRange.setMaxTileX(1);
+                tilesRange.setMaxTileX(GeographicTerrainTileUtils.getTileCountX(0) - 1);
                 tilesRange.setMinTileY(0);
                 tilesRange.setMaxTileY(0);
             } else {
@@ -649,9 +657,9 @@ public class TerrainTilesetGenerator {
             TileRange tilesRange = new TileRange();
 
             if (depth == 0) {
-                // in this case, the tile is the world. L0X0Y0 & L0X1Y0
+                // in this case, the tile is the world. L0X0Y0 & L0X1Y0 (geodetic) or L0X0Y0 (mercator)
                 tilesRange.setMinTileX(0);
-                tilesRange.setMaxTileX(1);
+                tilesRange.setMaxTileX(GeographicTerrainTileUtils.getTileCountX(0) - 1);
                 tilesRange.setMinTileY(0);
                 tilesRange.setMaxTileY(0);
             } else {

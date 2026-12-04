@@ -6,6 +6,7 @@ import com.gaia3d.terrain.tile.core.TileRange;
 import com.gaia3d.terrain.tile.custom.AvailableTileSet;
 import com.gaia3d.terrain.tile.geotiff.GeoTiffCoverageStore;
 import com.gaia3d.terrain.util.GaiaGeoTiffUtils;
+import com.gaia3d.terrain.util.GeographicTerrainTileUtils;
 import com.gaia3d.util.CelestialBody;
 import com.gaia3d.util.FileUtils;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +48,7 @@ public class AvailableTileAnalyzer {
 
         TileRange tilesRange = new TileRange();
         tilesRange.setMinTileX(0);
-        tilesRange.setMaxTileX(1);
+        tilesRange.setMaxTileX(GeographicTerrainTileUtils.getTileCountX(0) - 1); // 2 root tiles (geodetic) or 1 (mercator)
         tilesRange.setMinTileY(0);
         tilesRange.setMaxTileY(0);
         AvailableTileSet availableTileSet = generator.getAvailableTileSet();

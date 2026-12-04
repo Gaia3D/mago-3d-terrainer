@@ -1,6 +1,7 @@
 package com.gaia3d.terrain.tile.core;
 
 import com.gaia3d.terrain.tile.geotiff.TileRangeIntersectionType;
+import com.gaia3d.terrain.util.GeographicTerrainTileUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -68,8 +69,8 @@ public class TileRange {
     public TileRange expand(int expandTiles) {
         TileRange expandedTilesRange = new TileRange();
         expandedTilesRange.setTileDepth(tileDepth);
-        int maxValidTileX = (1 << (tileDepth + 1)) - 1;
-        int maxValidTileY = (1 << tileDepth) - 1;
+        int maxValidTileX = GeographicTerrainTileUtils.getTileCountX(tileDepth) - 1;
+        int maxValidTileY = GeographicTerrainTileUtils.getTileCountY(tileDepth) - 1;
         int expandedMinTileX = Math.max(0, minTileX - expandTiles);
         int expandedMaxTileX = Math.min(maxValidTileX, maxTileX + expandTiles);
         int expandedMinTileY = Math.max(0, minTileY - expandTiles);

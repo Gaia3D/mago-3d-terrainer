@@ -140,7 +140,7 @@ public class TerrainElevationModeler {
         for (TileIndices tileIndices : tileIndicesList) {
             String imageryType = terrainTilesetGenerator.getImaginaryType();
             boolean originIsLeftUp = terrainTilesetGenerator.isOriginIsLeftUp();
-            GeographicExtension geoExtension = GeographicTerrainTileUtils.getGeographicExtentOfTileLXY(tileIndices.getL(), tileIndices.getX(), tileIndices.getY(), null, imageryType, originIsLeftUp);
+            GeographicExtension geoExtension = GeographicTerrainTileUtils.toGeographicExtension(GeographicTerrainTileUtils.getGeographicExtentOfTileLXY(tileIndices.getL(), tileIndices.getX(), tileIndices.getY(), null, imageryType, originIsLeftUp));
             if (geoExtensionTotal == null) {
                 geoExtensionTotal = new GeographicExtension();
                 geoExtensionTotal.copyFrom(geoExtension);
@@ -161,7 +161,7 @@ public class TerrainElevationModeler {
                 int tileRasterHeight = terrainTilesetGenerator.getRasterTileSize();
                 GeographicTerrainTileRaster.generateElevations(this, tileRasterWidth, tileRasterHeight);
                 mapIndicesTileRaster.put(tileKey, GeographicTerrainTileRaster);
-                enforceLiveRasterBudget(geoExtensionTotal, GeographicTerrainTileRaster.getGeographicExtension());
+                enforceLiveRasterBudget(geoExtensionTotal, GeographicTerrainTileUtils.toGeographicExtension(GeographicTerrainTileRaster.getGeographicExtension()));
             }
         }
 

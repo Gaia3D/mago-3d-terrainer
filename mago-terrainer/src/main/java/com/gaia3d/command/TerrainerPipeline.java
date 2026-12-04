@@ -1,7 +1,9 @@
 package com.gaia3d.command;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gaia3d.terrain.tile.elevation.TerrainElevationModeler;
 import com.gaia3d.terrain.tile.generation.TerrainTilesetGenerator;
+import com.gaia3d.terrain.tile.layer.TerrainLayer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.geotools.api.referencing.FactoryException;
@@ -24,11 +26,30 @@ public class TerrainerPipeline {
     }
 
     public void execute() throws IOException, FactoryException, TransformException {
+        if (globalOptions.isContinue()) {
+            checkTilingSchemeOfPreviousRun();
+        }
         preprocessRasters();
         runTilingProcess();
         cleanupMemory();
         cleanupTempFiles();
         System.gc();
+    }
+
+    /**
+     * A continued tileset must keep its tiling scheme: the tiles of another scheme have other extents.
+     */
+    private void checkTilingSchemeOfPreviousRun() throws IOException {
+        File layerJson = new File(globalOptions.getOutputPath(), "layer.json");
+        if (!layerJson.isFile()) {
+            return;
+        }
+        String previousProjection = new ObjectMapper().readTree(layerJson).path("projection").asText();
+        String projection = new TerrainLayer().getProjection();
+        if (!previousProjection.isEmpty() && !previousProjection.equals(projection)) {
+            throw new IllegalArgumentException("The tileset to continue is in " + previousProjection + ", but this run writes "
+                    + projection + " tiles. Use the same --tilingSchema as the previous run.");
+        }
     }
 
     private void preprocessRasters() throws IOException, FactoryException {

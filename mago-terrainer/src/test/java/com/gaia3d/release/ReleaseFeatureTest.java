@@ -3,6 +3,7 @@ package com.gaia3d.release;
 import com.gaia3d.command.GlobalOptions;
 import com.gaia3d.command.Mago3DTerrainerMain;
 import com.gaia3d.release.golden.TerrainGolden;
+import com.gaia3d.release.sample.TileSetCheck;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.DisplayName;
@@ -251,7 +252,59 @@ class ReleaseFeatureTest {
                 "-o", path(new File(OUTPUT_ROOT, "F25-moon-geoid"))));
     }
 
+    // --- Web Mercator tiling scheme (#3) ---
+
+    @Test
+    @DisplayName("F26 mercator tiling scheme")
+    void mercator() throws IOException {
+        File output = run("F26-mercator", "-i", path(SAMPLE), "-max", "10", "-ts", "mercator");
+        String layerJson = Files.readString(new File(output, "layer.json").toPath(), StandardCharsets.UTF_8);
+        assertTrue(layerJson.contains("\"projection\":\"EPSG:3857\""), "layer.json must declare the Web Mercator projection");
+        assertValidTileSet(output);
+        assertGolden("F26-mercator", output);
+    }
+
+    @Test
+    @DisplayName("F27 mercator, global DEM: 1 root tile, the antimeridian and the latitudes beyond 85.05")
+    void mercatorGlobal() throws IOException {
+        File output = run("F27-mercator-global", "-i", path(MOON_PM180), "-body", "moon", "-max", "4", "-ts", "mercator");
+        assertTrue(new File(output, "0/0/0.terrain").isFile(), "the root tile must be written");
+        assertFalse(new File(output, "0/1").exists(), "the mercator scheme has 1 root tile");
+        assertValidTileSet(output);
+        assertGolden("F27-mercator-global", output);
+    }
+
+    @Test
+    @DisplayName("F28 mercator, continue a completed tileset to a deeper max depth")
+    void mercatorContinue() throws IOException {
+        File output = run("F28-mercator-continue", "-i", path(SAMPLE), "-max", "8", "-ts", "mercator");
+        execute("-i", path(SAMPLE), "-o", path(output), "-max", "10", "-ts", "mercator", "-continue");
+        assertValidTileSet(output);
+        // the continued depths are generated from the quantized meshes, so the tiles differ from F26 by the quantization
+        TerrainGolden.assertSameFiles("F26-mercator", output);
+        assertGolden("F28-mercator-continue", output);
+    }
+
+    @Test
+    @DisplayName("F29 unknown tiling scheme is rejected")
+    void unknownTilingScheme() {
+        assertThrows(RuntimeException.class, () -> execute("-i", path(SAMPLE), "-max", "2", "-ts", "webmercator",
+                "-o", path(new File(OUTPUT_ROOT, "F29-unknown-tiling-scheme"))));
+    }
+
+    @Test
+    @DisplayName("F30 continue with another tiling scheme is rejected")
+    void continueWithAnotherTilingScheme() throws IOException {
+        File output = run("F30-continue-another-scheme", "-i", path(SAMPLE), "-max", "2", "-ts", "mercator");
+        assertThrows(RuntimeException.class, () -> execute("-i", path(SAMPLE), "-o", path(output), "-max", "4", "-continue"));
+    }
+
     // --- helpers ---
+
+    private static void assertValidTileSet(File output) throws IOException {
+        TileSetCheck check = TileSetCheck.check(output);
+        assertTrue(check.getErrors().isEmpty(), "tileset errors: " + check.getErrors());
+    }
 
     private static String path(File file) {
         return file.getAbsolutePath();

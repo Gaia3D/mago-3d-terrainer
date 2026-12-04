@@ -46,6 +46,18 @@ A deeper max depth adds tiles but no detail.
 
 The same scheme is used for the other bodies (`--body moon`), only with the radius of the body.
 
+## Web Mercator scheme
+
+With `--tilingSchema mercator`, the tiles follow the Web Mercator tiling scheme of Cesium (EPSG:3857, `WebMercatorTilingScheme`).
+This scheme has no poles, and CesiumJS also drapes Web Mercator imagery on geodetic terrain (see [Tiling scheme](MANUAL.md#tiling-scheme--tilingschema)).
+
+- Depth 0 has 1 tile, from −180° to 180° in longitude and from −85.05° to 85.05° in latitude. Depth `L` has 2<sup>L</sup> × 2<sup>L</sup> tiles. The data beyond ±85.05° is not used.
+- The tiles are split in the middle of the Web Mercator y, so they are smaller in latitude toward the poles. `X` and `Y` start at the bottom left (TMS), as in the geodetic scheme.
+- A tile at depth `L` is as wide as a geodetic tile at depth `L − 1`, so the same raster needs a max depth one level deeper.
+
+The mesh is built in (longitude, Web Mercator y), so its tiles are squares and the R-TIN below is the same for both schemes.
+The vertices are converted to latitudes when the tile is written: the `v` of quantized-mesh is linear in the latitude between the south and the north of the tile, as CesiumJS decodes it.
+
 ---
 
 # R-TIN mesh

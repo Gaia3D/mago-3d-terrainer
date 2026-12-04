@@ -40,7 +40,7 @@ public enum CommandOptions {
     EXT_META_DATA("metadata", "md", false, "Add the metadata extension: the tiles at the depths 0, 10, 20... store the availability of their descendants, and layer.json only lists the depth 0 (metadataAvailability)."),
     EXT_WATER_MASK("waterMask", "wm", false, "Add the water mask extension: the areas without data (NODATA or outside the input rasters) are water."),
     //INPUT_CRS("inputCrs", "ic", true, "[Experimental] Input Coordinate Reference System, EPSG Code [4326, 3857...]"),
-    //TILING_SCHEMA("tilingSchema", "ts", true, "[Experimental] Schema for the terrain data. [geodetic, mercator][default : geodetic]"),
+    TILING_SCHEMA("tilingSchema", "ts", true, "Set the tiling scheme of the terrain tiles. mercator writes Web Mercator tiles (EPSG:3857, up to the latitude 85.05, no poles). \n(default: geodetic)(options: geodetic, mercator)"),
 
     /* Celestial Body Option */
     BODY("body", "b", true, "Set the celestial body for terrain generation. \n(default: earth)(options: earth, moon)"),

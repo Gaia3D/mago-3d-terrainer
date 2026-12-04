@@ -106,14 +106,17 @@ public class TileSetCheck {
             problem("maxzoom != available levels - 1", "maxzoom " + layer.path("maxzoom").asInt() + ", " + available.size() + " levels");
         }
         boolean metadata = layer.has("metadataAvailability");
+        // the geodetic scheme has 2 root tiles, the Web Mercator one has 1
+        boolean mercator = "EPSG:3857".equals(layer.path("projection").asText());
 
         List<Set<Long>> availablePerDepth = new ArrayList<>();
         for (int depth = 0; depth < available.size(); depth++) {
             Set<Long> tiles = new HashSet<>();
+            int tileCountX = mercator ? 1 << depth : 2 << depth;
             for (JsonNode range : available.get(depth)) {
                 int startX = range.path("startX").asInt(), endX = range.path("endX").asInt();
                 int startY = range.path("startY").asInt(), endY = range.path("endY").asInt();
-                if (startX < 0 || startY < 0 || endX >= 2 << depth || endY >= 1 << depth || startX > endX || startY > endY) {
+                if (startX < 0 || startY < 0 || endX >= tileCountX || endY >= 1 << depth || startX > endX || startY > endY) {
                     problem("available range outside the tiling scheme", depth + ": " + range);
                     continue;
                 }

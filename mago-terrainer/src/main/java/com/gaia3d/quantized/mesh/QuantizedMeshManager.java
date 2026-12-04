@@ -58,10 +58,11 @@ public class QuantizedMeshManager {
         double minLatDeg = geoExtension.getMinLatitudeDeg();
         double maxLatDeg = geoExtension.getMaxLatitudeDeg();
         double lonDegRange = geoExtension.getLongitudeRangeDegree();
-        double latDegRange = geoExtension.getLatitudeRangeDegree();
         double lonScale = lonDegRange / 32767.0;
-        double latScale = latDegRange / 32767.0;
         double heightScale = heightRange / 32767.0;
+        // v is linear in the latitude (also for the mercator scheme, as CesiumJS decodes it), the mesh y can differ
+        double tileMinLatDeg = GeographicTerrainTileUtils.meshYToLatitude(minLatDeg);
+        double latScale = (GeographicTerrainTileUtils.meshYToLatitude(maxLatDeg) - tileMinLatDeg) / 32767.0;
 
         int vertexCount = quantizedMesh.getVertexCount();
         for (int i = 0; i < vertexCount; i++) {
@@ -70,7 +71,7 @@ public class QuantizedMeshManager {
             int h = heightBuffer[i] & 0xFFFF;
 
             double lonDeg = u * lonScale + minLonDeg;
-            double latDeg = v * latScale + minLatDeg;
+            double latDeg = GeographicTerrainTileUtils.latitudeToMeshY(v * latScale + tileMinLatDeg);
             double height = h * heightScale + minHeight;
 
             // clamp vertices in to the tile's geographic extent
@@ -215,8 +216,8 @@ public class QuantizedMeshManager {
             if (height > maximumHeight) {maximumHeight = height;}
 
             // calculate the bbox in world coordinates
-            double[] posWC = GlobeUtils.geographicToCartesian(vertex.getPosition().x, vertex.getPosition().y, height, body);
-            bboxWC.addPoint(posWC[0], posWC[1], posWC[2]);
+            Vector3d posWC = GeographicTerrainTileUtils.meshToCartesian(vertex.getPosition(), body);
+            bboxWC.addPoint(posWC.x, posWC.y, posWC.z);
         }
         if (commonMinimumHeight != null && commonMaximumHeight != null) {
             minimumHeight = commonMinimumHeight;
@@ -227,7 +228,7 @@ public class QuantizedMeshManager {
         // Calculate the center of the tile in Earth-centered Fixed coordinates
         GeographicExtension geographicExtension = tile.getGeographicExtension();
         double midLonDeg = geographicExtension.getMidLongitudeDeg();
-        double midLatDeg = geographicExtension.getMidLatitudeDeg();
+        double midLatDeg = GeographicTerrainTileUtils.meshYToLatitude(geographicExtension.getMidLatitudeDeg());
 
         double[] cartesianWC = GlobeUtils.geographicToCartesian(midLonDeg, midLatDeg, midHeight, body);
 
@@ -281,6 +282,10 @@ public class QuantizedMeshManager {
         double latScale = latRange / 32767.0;
         double heightScale = 32767.0 / heightRange;
 
+        boolean mercator = GeographicTerrainTileUtils.isMercator();
+        double tileMinLatDeg = GeographicTerrainTileUtils.meshYToLatitude(minLatDeg);
+        double tileLatRange = GeographicTerrainTileUtils.meshYToLatitude(maxLatDeg) - tileMinLatDeg;
+
         for (int i = 0; i < vertexCount; i++) {
             TerrainVertex vertex = vertices.get(i);
             double lonDeg = vertex.getPosition().x;
@@ -292,7 +297,11 @@ public class QuantizedMeshManager {
             short[] heightBuffer = quantizedMesh.getHeightBuffer();
 
             uBuffer[i] = (short) ((lonDeg - minLonDeg) / lonScale);
-            vBuffer[i] = (short) ((latDeg - minLatDeg) / latScale);
+            if (mercator) {
+                vBuffer[i] = (short) quantizeMercatorV(latDeg, minLatDeg, maxLatDeg, tileMinLatDeg, tileLatRange);
+            } else {
+                vBuffer[i] = (short) ((latDeg - minLatDeg) / latScale);
+            }
             heightBuffer[i] = (short) ((height - minimumHeight) * heightScale);
         }
 
@@ -371,6 +380,24 @@ public class QuantizedMeshManager {
         }
 
         return quantizedMesh;
+    }
+
+    /**
+     * The v of a mercator tile vertex: CesiumJS interpolates the latitude linearly between the south and the north of the
+     * tile, so v is linear in the latitude, not in the mesh y (the mercator angle). The vertices on the south and the north
+     * edges are exactly 0 and 32767, so the edges of the neighbor tiles match.
+     */
+    static int quantizeMercatorV(double meshY, double tileMinMeshY, double tileMaxMeshY, double tileMinLatDeg, double tileLatRange) {
+        if (meshY <= tileMinMeshY) {
+            return 0;
+        }
+        if (meshY >= tileMaxMeshY) {
+            return 32767;
+        }
+        double latDeg = GeographicTerrainTileUtils.meshYToLatitude(meshY);
+        long v = Math.round((latDeg - tileMinLatDeg) / tileLatRange * 32767.0);
+        // an interior vertex must not land on an edge (it would be missing from the edge list)
+        return (int) Math.max(1, Math.min(32766, v));
     }
 
     public Vector3d calculateHorizonOcclusionPoint(GaiaBoundingBox bboxWC) {
