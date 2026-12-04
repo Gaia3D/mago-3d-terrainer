@@ -216,7 +216,8 @@ public class GeographicTerrainTileRaster {
         deltaLatDeg = (maxLatDeg - minLatDeg) / (rasterHeight - 1);
 
         // make intersected terrainElevationDataList
-        GeographicExtension geoExtension = this.getGeographicExtension();
+        // the raster grid is in mesh coordinates, the source rasters are in latitudes (different for the mercator scheme)
+        GeographicExtension geoExtension = GeographicTerrainTileUtils.toGeographicExtension(this.getGeographicExtension());
         List<TerrainElevationData> resultTerrainElevDataArray = this.manager.getTerrainElevationDataList();
         terrainElevationModeler.collectTerrainElevationData(geoExtension, resultTerrainElevDataArray);
         resultTerrainElevDataArray.sort(PRIORITY_ORDER);
@@ -234,8 +235,8 @@ public class GeographicTerrainTileRaster {
             for (int colStart = 0; colStart < rasterWidth; colStart += RASTER_RELEASE_COLUMN_BLOCK_SIZE) {
                 int colEndExclusive = Math.min(colStart + RASTER_RELEASE_COLUMN_BLOCK_SIZE, rasterWidth);
 
-                double blockMinLatDeg = minLatDeg + rowStart * deltaLatDeg;
-                double blockMaxLatDeg = minLatDeg + (rowEndExclusive - 1) * deltaLatDeg;
+                double blockMinLatDeg = GeographicTerrainTileUtils.meshYToLatitude(minLatDeg + rowStart * deltaLatDeg);
+                double blockMaxLatDeg = GeographicTerrainTileUtils.meshYToLatitude(minLatDeg + (rowEndExclusive - 1) * deltaLatDeg);
                 if (blockMinLatDeg > blockMaxLatDeg) {
                     double swap = blockMinLatDeg;
                     blockMinLatDeg = blockMaxLatDeg;
@@ -255,7 +256,7 @@ public class GeographicTerrainTileRaster {
                 filterTerrainElevationDataForBlock(resultTerrainElevDataArray, activeBlock, blockTerrainElevDataArray);
 
                 for (int row = rowStart; row < rowEndExclusive; row++) {
-                    double latDeg = minLatDeg + row * deltaLatDeg;
+                    double latDeg = GeographicTerrainTileUtils.meshYToLatitude(minLatDeg + row * deltaLatDeg);
                     int rowOffset = row * rasterWidth;
                     for (int col = colStart; col < colEndExclusive; col++) {
                         double lonDeg = longitudes[col];
@@ -299,7 +300,7 @@ public class GeographicTerrainTileRaster {
         int frontierColumn = westFrontier ? 0 : rasterWidth - 1;
         double minLatDeg = geographicExtension.getMinLatitudeDeg();
         for (int row = 0; row < rasterHeight; row++) {
-            double latDeg = minLatDeg + row * deltaLatDeg;
+            double latDeg = GeographicTerrainTileUtils.meshYToLatitude(minLatDeg + row * deltaLatDeg);
             elevations[row * rasterWidth + frontierColumn] =
                     (float) terrainElevationModeler.getAntimeridianElevation(latDeg, seamData);
             if (dataMask != null) {
@@ -317,14 +318,16 @@ public class GeographicTerrainTileRaster {
             return new byte[]{0};
         }
         byte[] mask = new byte[WATER_MASK_SIZE * WATER_MASK_SIZE];
-        double minLonDeg = geographicExtension.getMinLongitudeDeg();
-        double maxLatDeg = geographicExtension.getMaxLatitudeDeg();
-        double stepLonDeg = geographicExtension.getLongitudeRangeDegree() / WATER_MASK_SIZE;
-        double stepLatDeg = geographicExtension.getLatitudeRangeDegree() / WATER_MASK_SIZE;
+        // CesiumJS maps the water mask linearly in the latitude (like v), so the rows are uniform in the latitude
+        GeographicExtension tileRectangle = GeographicTerrainTileUtils.toGeographicExtension(geographicExtension);
+        double minLonDeg = tileRectangle.getMinLongitudeDeg();
+        double maxLatDeg = tileRectangle.getMaxLatitudeDeg();
+        double stepLonDeg = tileRectangle.getLongitudeRangeDegree() / WATER_MASK_SIZE;
+        double stepLatDeg = tileRectangle.getLatitudeRangeDegree() / WATER_MASK_SIZE;
         boolean hasLand = false;
         boolean hasWater = false;
         for (int maskRow = 0; maskRow < WATER_MASK_SIZE; maskRow++) {
-            int row = getRow(maxLatDeg - (maskRow + 0.5) * stepLatDeg);
+            int row = getRow(GeographicTerrainTileUtils.latitudeToMeshY(maxLatDeg - (maskRow + 0.5) * stepLatDeg));
             for (int maskCol = 0; maskCol < WATER_MASK_SIZE; maskCol++) {
                 int col = getColumn(minLonDeg + (maskCol + 0.5) * stepLonDeg);
                 boolean water = !dataMask[row * rasterWidth + col];

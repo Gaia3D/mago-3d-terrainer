@@ -46,6 +46,18 @@
 
 다른 천체(`--body moon`)도 같은 체계를 사용하며, 천체의 반지름만 달라집니다.
 
+## Web Mercator 체계
+
+`--tilingSchema mercator`를 지정하면 Cesium의 Web Mercator 타일링 체계(EPSG:3857, `WebMercatorTilingScheme`)를 따릅니다.
+이 체계에는 극지방이 없으며, CesiumJS는 Web Mercator 이미지를 지오데틱 지형 위에도 입혀 그립니다([타일링 체계](MANUAL.ko.md#타일링-체계--tilingschema) 참고).
+
+- depth 0은 경도 −180°~180°, 위도 −85.05°~85.05°를 덮는 타일 1개입니다. depth `L`은 2<sup>L</sup> × 2<sup>L</sup>개의 타일로 이루어집니다. ±85.05° 밖의 데이터는 사용하지 않습니다.
+- 타일은 Web Mercator y의 가운데에서 나뉘므로, 극으로 갈수록 위도 폭이 좁아집니다. `X`와 `Y`는 지오데틱 체계와 같이 왼쪽 아래(TMS)에서 시작합니다.
+- depth `L`의 타일은 지오데틱 체계의 depth `L − 1` 타일과 폭이 같습니다. 그래서 같은 래스터라도 최대 depth가 한 단계 더 깊어집니다.
+
+메시는 (경도, Web Mercator y) 좌표에서 만들어집니다. 이 좌표에서 타일이 정사각형이므로, 아래의 R-TIN은 두 체계에서 같습니다.
+타일을 저장할 때 정점을 위도로 변환합니다. CesiumJS가 해석하는 방식대로, quantized-mesh의 `v`는 타일의 남쪽과 북쪽 사이에서 위도에 선형입니다.
+
 ---
 
 # R-TIN 메시

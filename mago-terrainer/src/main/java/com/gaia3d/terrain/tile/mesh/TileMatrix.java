@@ -460,7 +460,7 @@ public class TileMatrix {
     }
 
     public void regenerateAntimeridianPair(int depth, int tileY) throws IOException, TransformException {
-        int maxTileX = (1 << (depth + 1)) - 1;
+        int maxTileX = GeographicTerrainTileUtils.getTileCountX(depth) - 1;
         TileIndices westIndices = new TileIndices(0, tileY, depth);
         TileIndices eastIndices = new TileIndices(maxTileX, tileY, depth);
 
@@ -703,11 +703,14 @@ public class TileMatrix {
         GeographicExtension rootGeographicExtension = terrainElevationModeler.getRootGeographicExtension();
         double sourceMinX = bboxTriangle.getMinX() - rasterLongitudeOffset;
         double sourceMaxX = bboxTriangle.getMaxX() - rasterLongitudeOffset;
-        if (!rootGeographicExtension.intersectsBox(sourceMinX, bboxTriangle.getMinY(), sourceMaxX, bboxTriangle.getMaxY())) {
+        // the triangle is in mesh coordinates, the data extension in latitudes
+        double sourceMinLat = GeographicTerrainTileUtils.meshYToLatitude(bboxTriangle.getMinY());
+        double sourceMaxLat = GeographicTerrainTileUtils.meshYToLatitude(bboxTriangle.getMaxY());
+        if (!rootGeographicExtension.intersectsBox(sourceMinX, sourceMinLat, sourceMaxX, sourceMaxLat)) {
             // Need check only the 3 vertex of the triangle: outside the data, the surface is the no-data height (0 or the geoid)
             for (TerrainVertex vertex : this.listVertices) {
                 Vector3d position = vertex.getPosition();
-                double noDataHeight = terrainElevationModeler.getNoDataHeight(position.x, position.y);
+                double noDataHeight = terrainElevationModeler.getNoDataHeight(position.x, GeographicTerrainTileUtils.meshYToLatitude(position.y));
                 if (abs(position.z - noDataHeight) > maxDiff) {
                     return true;
                 }
@@ -894,7 +897,7 @@ public class TileMatrix {
         GeographicExtension geographicExtension = tileRaster.getGeographicExtension();
         Vector3d centerGeoCoord = geographicExtension.getMidPoint();
         CelestialBody body = GlobalOptions.getInstance().getCelestialBody();
-        double[] centerCartesian = GlobeUtils.geographicToCartesian(centerGeoCoord.x, centerGeoCoord.y, centerGeoCoord.z, body);
+        double[] centerCartesian = GlobeUtils.geographicToCartesian(centerGeoCoord.x, GeographicTerrainTileUtils.meshYToLatitude(centerGeoCoord.y), centerGeoCoord.z, body);
         Vector3d normalAtCartesian = GlobeUtils.normalAtCartesianPoint(centerCartesian[0], centerCartesian[1], centerCartesian[2], body);
         return (float) GeometryUtils.cosineBetweenUnitaryVectors(triangleNormalDouble.x, triangleNormalDouble.y, triangleNormalDouble.z, normalAtCartesian.x, normalAtCartesian.y, normalAtCartesian.z);
     }

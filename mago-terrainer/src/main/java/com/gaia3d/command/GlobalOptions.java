@@ -223,8 +223,11 @@ public class GlobalOptions {
             }
         }
 
-        // Reserved for future support of input CRS and tiling schema options.
-        instance.setTilingSchema(DEFAULT_TILING_SCHEMA);
+        if (command.hasOption(CommandOptions.TILING_SCHEMA.getLongName())) {
+            instance.setTilingSchema(TilingSchema.fromArgument(command.getOptionValue(CommandOptions.TILING_SCHEMA.getLongName())));
+        } else {
+            instance.setTilingSchema(DEFAULT_TILING_SCHEMA);
+        }
 
         if (command.hasOption(CommandOptions.MAXIMUM_TILE_DEPTH.getLongName())) {
             int maxDepth = Integer.parseInt(command.getOptionValue(CommandOptions.MAXIMUM_TILE_DEPTH.getLongName()));

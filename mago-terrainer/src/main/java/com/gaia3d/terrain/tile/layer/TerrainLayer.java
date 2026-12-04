@@ -4,8 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.gaia3d.terrain.structure.GeographicExtension;
 import com.gaia3d.terrain.tile.core.TileRange;
 import com.gaia3d.terrain.tile.custom.AvailableTileSet;
+import com.gaia3d.terrain.util.GeographicTerrainTileUtils;
 import com.gaia3d.util.FileUtils;
 import lombok.Getter;
 import lombok.Setter;
@@ -60,7 +62,9 @@ public class TerrainLayer {
         this.scheme = "tms";
         this.tiles = new String[1];
         this.tiles[0] = "{z}/{x}/{y}.terrain?v={version}";
-        this.projection = "EPSG:4326"; // CesiumJS TerrainProvider only recognizes EPSG:4326; tile grid is the same angular lon/lat for all bodies
+        // CesiumJS uses a geographic tiling scheme for EPSG:4326 and a Web Mercator one (1 root tile) for EPSG:3857;
+        // the tile grid is the same angular grid for all bodies
+        this.projection = GeographicTerrainTileUtils.isMercator() ? "EPSG:3857" : "EPSG:4326";
         this.extensions = new ArrayList<>();
         this.bounds = new double[4];
         this.bounds[0] = 0.0;
@@ -159,13 +163,15 @@ public class TerrainLayer {
         int lastMinTileY = lastTilesRange.getMinTileY();
         int lastMaxTileY = lastTilesRange.getMaxTileY();
 
-        double tileWidth = 360.0 / Math.pow(2, lastTileDepth + 1);
-        double tileHeight = 180.0 / Math.pow(2, lastTileDepth);
-        double calcMinLon = lastMinTileX * tileWidth + minLon;
-        double calcMaxLon = (lastMaxTileX + 1) * tileWidth + minLon;
-        // TMS: Y goes north from -90
-        double calcMinLat = lastMinTileY * tileHeight + minLat;
-        double calcMaxLat = (lastMaxTileY + 1) * tileHeight + minLat;
+        // TMS: Y goes north from the south
+        GeographicExtension minTileExtension = GeographicTerrainTileUtils.toGeographicExtension(
+                GeographicTerrainTileUtils.getGeographicExtentOfTileLXY(lastTileDepth, lastMinTileX, lastMinTileY, null, "CRS84", false));
+        GeographicExtension maxTileExtension = GeographicTerrainTileUtils.toGeographicExtension(
+                GeographicTerrainTileUtils.getGeographicExtentOfTileLXY(lastTileDepth, lastMaxTileX, lastMaxTileY, null, "CRS84", false));
+        double calcMinLon = minTileExtension.getMinLongitudeDeg();
+        double calcMaxLon = maxTileExtension.getMaxLongitudeDeg();
+        double calcMinLat = minTileExtension.getMinLatitudeDeg();
+        double calcMaxLat = maxTileExtension.getMaxLatitudeDeg();
 
         log.info("calcMinLon: {}", calcMinLon);
         log.info("calcMaxLon: {}", calcMaxLon);

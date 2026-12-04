@@ -6,8 +6,8 @@ import com.gaia3d.io.BigEndianDataInputStream;
 import com.gaia3d.io.BigEndianDataOutputStream;
 import com.gaia3d.terrain.tile.core.TileIndices;
 import com.gaia3d.terrain.types.TerrainObjectStatus;
+import com.gaia3d.terrain.util.GeographicTerrainTileUtils;
 import com.gaia3d.util.CelestialBody;
-import com.gaia3d.util.GlobeUtils;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -284,9 +284,9 @@ public class TerrainTriangle {
             Vector3d p2 = listVertices.get(2).getPosition();
 
             CelestialBody body = GlobalOptions.getInstance().getCelestialBody();
-            Vector3d p0WC = GlobeUtils.geographicToCartesian(p0, body);
-            Vector3d p1WC = GlobeUtils.geographicToCartesian(p1, body);
-            Vector3d p2WC = GlobeUtils.geographicToCartesian(p2, body);
+            Vector3d p0WC = GeographicTerrainTileUtils.meshToCartesian(p0, body);
+            Vector3d p1WC = GeographicTerrainTileUtils.meshToCartesian(p1, body);
+            Vector3d p2WC = GeographicTerrainTileUtils.meshToCartesian(p2, body);
 
             Vector3d v1 = new Vector3d(p1WC).sub(p0WC);
             Vector3d v2 = new Vector3d(p2WC).sub(p0WC);

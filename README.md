@@ -83,6 +83,8 @@ Usage: command options
  -c, --continue                      [Experimental] Continue terrain generation from the previous run. Use this option when terrain generation is interrupted or fails.
  -md, --metadata                     Add the metadata extension: the tiles at the depths 0, 10, 20... store the availability of their descendants, and layer.json only lists the depth 0 (metadataAvailability).
  -wm, --waterMask                    Add the water mask extension: the areas without data (NODATA or outside the input rasters) are water.
+ -ts, --tilingSchema <arg>           Set the tiling scheme of the terrain tiles. mercator writes Web Mercator tiles (EPSG:3857, up to the latitude 85.05, no poles).
+                                     (default: geodetic)(options: geodetic, mercator)
  -b, --body <arg>                    Set the celestial body for terrain generation.
                                      (default: earth)(options: earth, moon)
  -vb, --verbose                      Print verbose logs.

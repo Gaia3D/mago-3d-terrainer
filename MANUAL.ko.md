@@ -75,6 +75,25 @@ GeoTIFF에 적절한 `maxDepth`를 가늠하는 방법은 다음과 같습니다
 
 원본 래스터가 지원하는 해상도보다 훨씬 큰 `maxDepth`를 지정하면 실제 지형 디테일은 늘지 않고 타일 수, 처리 시간, 저장 용량만 증가합니다. 변환 속도나 결과물 크기를 줄여야 할 때는 더 작은 `maxDepth`를 사용합니다.
 
+## 타일링 체계 (-tilingSchema)
+`-tilingSchema` 또는 `-ts` 옵션으로 타일의 타일링 체계를 선택합니다.
+
+- `geodetic` (기본값): Cesium의 지리 체계(`"projection": "EPSG:4326"`)입니다. 루트 타일 2개, 위도 -90~90을 사용합니다.
+- `mercator`: Web Mercator 체계(`"projection": "EPSG:3857"`)입니다. 루트 타일 1개, 위도 -85.05~85.05를 사용합니다. ±85.05° 밖의 데이터는 사용하지 않습니다.
+
+`CesiumTerrainProvider`는 `layer.json`의 projection을 읽으므로, 어느 체계든 불러올 때 별도 옵션이 필요하지 않습니다.
+
+`mercator` 사용 시 참고 사항:
+- CesiumJS는 어떤 타일링 체계의 이미지(Web Mercator 배경 지도 등)든 어떤 체계의 지형 위에 입혀 그립니다. 그래서 Web Mercator 이미지도 `geodetic` 지형 위에서 그대로 쓸 수 있습니다.
+- Web Mercator 체계는 ±85.05°에서 끝납니다. 그래서 `mercator` 타일셋을 CesiumJS에서 불러오면 극지방에는 지표면이 그려지지 않고 구멍으로 보입니다.
+
+Web Mercator의 depth `L` 타일은 지오데틱 체계의 depth `L - 1` 타일과 폭이 같습니다. 자동 최대 depth는 이를 반영합니다. `--maxDepth`를 직접 지정할 때 지오데틱 체계와 같은 디테일을 얻으려면 한 단계 더 깊은 depth를 지정하세요.
+```
+java -jar mago-3d-terrainer.jar --input "/input_path/geotiff_folder" --output "/output_path/terrain_tiles_output" --tilingSchema mercator
+```
+
+`--continue`는 타일셋을 만든 실행과 같은 타일링 체계로 실행해야 합니다.
+
 ## 타일링 상세 표현 (Intensity)
 `-intensity` 또는 `-is` 옵션을 통해 타일링의 세부 표현 정도를 조절할 수 있습니다.  
 intensity 값은 **1 ~ 16** 범위를 가지며, 기본값은 **4**입니다.
@@ -208,7 +227,7 @@ output/
 ├── 0/1/0.terrain
 └── ...
 ```
-- 타일은 지리 TMS 타일링 체계(`"scheme": "tms"`, `"projection": "EPSG:4326"`)를 사용하며, depth 0에 루트 타일이 2개입니다.
+- 타일은 지리 TMS 타일링 체계(`"scheme": "tms"`, `"projection": "EPSG:4326"`)를 사용하며, depth 0에 루트 타일이 2개입니다. `--tilingSchema mercator`를 지정하면 Web Mercator 체계(`"projection": "EPSG:3857"`)를 사용하며, 루트 타일은 1개입니다([타일링 체계 (-tilingSchema)](#타일링-체계--tilingschema) 참고).
 - `.terrain` 파일은 **gzip으로 압축되어 있지 않습니다.** 직접 압축하지 않았다면 `Content-Encoding: gzip` 헤더를 붙여 서비스하지 마세요.
 - 타일 하나가 파일 하나이므로, depth가 깊은 타일셋은 파일이 수백만 개가 될 수 있습니다.
 
@@ -338,7 +357,7 @@ gdal_translate -unscale -ot Float32 -co COMPRESS=DEFLATE ldem_4_scaled.vrt ldem_
 
 ## CesiumJS에서 렌더링
 
-생성된 `layer.json`의 `"projection"` 값은 천체와 관계없이 `"EPSG:4326"`으로 고정됩니다. CesiumJS의 `CesiumTerrainProvider`가 지구 기반 투영 코드만 인식하기 때문입니다. 타일 격자 구조는 모든 천체에서 동일한 경위도 체계를 사용하며, 차이는 타원체 반지름뿐입니다.
+생성된 `layer.json`의 `"projection"` 값은 천체와 관계없이 `"EPSG:4326"`(`--tilingSchema mercator`이면 `"EPSG:3857"`)입니다. CesiumJS의 `CesiumTerrainProvider`가 이 투영 코드만 인식하기 때문입니다. 타일 격자 구조는 모든 천체에서 같으며, 차이는 타원체 반지름뿐입니다.
 
 달 지형을 로드할 때는 CesiumJS에서 올바른 타원체를 지정해야 합니다:
 
@@ -354,7 +373,7 @@ const viewer = new Cesium.Viewer("cesiumContainer", {
 
 ## 지리 타일링 체계
 
-mago-3d-terrainer는 모든 천체에 대해 표준 지리 타일링 체계(경도 -180~180, 위도 -90~90)를 사용합니다. 이는 CesiumJS의 `CesiumTerrainProvider`가 내부적으로 사용하는 `GeographicTilingScheme`과 동일하므로, 행성 데이터를 위한 별도의 타일링 체계 변경은 필요하지 않습니다. 0~360 경도 체계의 행성 GeoTIFF는 자동으로 변환됩니다([행성 천체의 입력 데이터](#행성-천체의-입력-데이터) 참고). 타일 인덱스와 depth 구성은 [타일링 체계](HOW_IT_WORKS.ko.md#타일링-체계)에 그림으로 정리되어 있습니다.
+mago-3d-terrainer는 기본적으로 모든 천체에 대해 표준 지리 타일링 체계(경도 -180~180, 위도 -90~90)를 사용합니다. 이는 CesiumJS의 `CesiumTerrainProvider`가 내부적으로 사용하는 `GeographicTilingScheme`과 동일하므로, 행성 데이터를 위한 별도의 타일링 체계 변경은 필요하지 않습니다. 0~360 경도 체계의 행성 GeoTIFF는 자동으로 변환됩니다([행성 천체의 입력 데이터](#행성-천체의-입력-데이터) 참고). 타일 인덱스와 depth 구성은 [타일링 체계](HOW_IT_WORKS.ko.md#타일링-체계)에 그림으로 정리되어 있습니다.
 
 ## 행성 천체의 높이 기준
 
