@@ -108,6 +108,11 @@ public class QuantizedMesh {
         }
     }
 
+    private boolean needsIndexPadding() {
+        // The header and count are 4-byte aligned. Each vertex adds three 16-bit components.
+        return vertexCount > 65536 && (vertexCount & 1) != 0;
+    }
+
     public void loadDataInputStream(LittleEndianDataInputStream dataInputStream) throws IOException {
         // First load the header
         header.loadDataInputStream(dataInputStream);
@@ -145,6 +150,10 @@ public class QuantizedMesh {
             heightPrev = heightCurr;
         }
 
+        if (needsIndexPadding()) {
+            dataInputStream.readShort();
+        }
+
         // load triangleCount
         triangleCount = dataInputStream.readInt();
 
@@ -156,16 +165,16 @@ public class QuantizedMesh {
             int[] encodedIndices = new int[indicesCount];
             for (int i = 0; i < indicesCount; i++) {
                 encodedIndices[i] = dataInputStream.readInt();
-                getDecodedIndices32(encodedIndices, indicesCount, triangleIndices);
             }
+            getDecodedIndices32(encodedIndices, indicesCount, triangleIndices);
         } else {
             // load IndexData16
             triangleIndices = new int[indicesCount];
             short[] encodedIndices = new short[indicesCount];
             for (int i = 0; i < indicesCount; i++) {
                 encodedIndices[i] = dataInputStream.readShort();
-                getDecodedIndices16fromShort(encodedIndices, indicesCount, triangleIndices);
             }
+            getDecodedIndices16fromShort(encodedIndices, indicesCount, triangleIndices);
         }
 
         // now load EdgeIndices
@@ -204,28 +213,28 @@ public class QuantizedMesh {
             westVertexCount = dataInputStream.readInt();
             westIndices = new int[westVertexCount];
             for (int i = 0; i < westVertexCount; i++) {
-                westIndices[i] = dataInputStream.readShort();
+                westIndices[i] = Short.toUnsignedInt(dataInputStream.readShort());
             }
 
             // southIndices
             southVertexCount = dataInputStream.readInt();
             southIndices = new int[southVertexCount];
             for (int i = 0; i < southVertexCount; i++) {
-                southIndices[i] = dataInputStream.readShort();
+                southIndices[i] = Short.toUnsignedInt(dataInputStream.readShort());
             }
 
             // eastIndices
             eastVertexCount = dataInputStream.readInt();
             eastIndices = new int[eastVertexCount];
             for (int i = 0; i < eastVertexCount; i++) {
-                eastIndices[i] = dataInputStream.readShort();
+                eastIndices[i] = Short.toUnsignedInt(dataInputStream.readShort());
             }
 
             // northIndices
             northVertexCount = dataInputStream.readInt();
             northIndices = new int[northVertexCount];
             for (int i = 0; i < northVertexCount; i++) {
-                northIndices[i] = dataInputStream.readShort();
+                northIndices[i] = Short.toUnsignedInt(dataInputStream.readShort());
             }
         }
     }
@@ -265,6 +274,10 @@ public class QuantizedMesh {
             dataOutputStream.writeShort(zigZagEncode(heightDiff));
 
             heightPrev = heightCurr;
+        }
+
+        if (needsIndexPadding()) {
+            dataOutputStream.writeShort(0);
         }
 
         // save triangleCount
